@@ -182,10 +182,16 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100/80">
-              <label class="flex items-center gap-2 cursor-pointer select-none font-medium text-slate-700">
-                <input type="checkbox" id="mgChkReg" onchange="onMarginInputChange()" class="w-4 h-4 accent-rose-600 rounded cursor-pointer">
-                <span>ทะเบียน</span>
-              </label>
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="flex items-center gap-2 cursor-pointer select-none font-medium text-slate-700">
+                  <input type="checkbox" id="mgChkReg" onchange="onMarginInputChange()" class="w-4 h-4 accent-rose-600 rounded cursor-pointer">
+                  <span>ทะเบียน</span>
+                </label>
+                <select id="mgRegTypeSelect" onchange="onMarginRegTypeChange(this.value)" class="bg-blue-50 border border-blue-200 hover:border-blue-400 text-blue-800 rounded-lg px-2 py-0.5 text-[11px] font-bold outline-none cursor-pointer transition-colors" title="สลับประเภทจดทะเบียน บุคคล / นิติบุคคล">
+                  <option value="individual">บุคคล</option>
+                  <option value="corporate">นิติบุคคล</option>
+                </select>
+              </div>
               <div class="flex items-center gap-1">
                 <input type="text" id="mgValReg" oninput="onMarginInputChange()" onblur="this.value=fmt(num(this.value))" class="w-28 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1 text-right font-bold text-slate-800 outline-none">
                 <span class="text-xs text-slate-500 font-semibold">฿</span>
@@ -597,7 +603,7 @@
   <!-- พื้นที่สำหรับพิมพ์ A4 (ใช้ร่วมกันทั้งใบเสนอราคาและใบราคา) -->
   <div id="printArea" class="print-only text-slate-900 font-sans"></div>
 
-  <!-- ==================== [สิ้นสุดโค้ดชุดที่ 1 — พิมพ์ "ต่อชุดที่ 2" เพื่อรับโค้ดชุดถัดไป] ==================== -->
+  <!-- ==================== [สิ้นสุดโค้ดชุดที่ 1 — ต่อด้วยชุดที่ 2 ด้านล่าง] ==================== -->
 <script>
     const API_BASE = 'https://car-finance-api.nopharut.workers.dev';
 
@@ -606,7 +612,10 @@
     const DOWN_TIERS = [30, 25, 20, 15, 10, 5];
     const EASY_PAY_DOWN_TIERS = [25, 20, 15, 10, 5];
     const DEFAULT_COMM_OPTIONS = [0, 4, 8, 10, 12];
+    const MANUAL_COMM_OPTIONS = [0, 1, 4, 5, 8, 10, 12, 16];
     const COMM_YEAR_OPTIONS = [2, 3, 4, 5, 6];
+    const MANUAL_CAMPAIGN_VALUE = '__MANUAL__';
+    const MANUAL_CAMPAIGN_LABEL = '-- กรอกดอกเบี้ยเอง --';
 
     const MG_TYPE_LABELS = {
       normal: 'MG ปกติ',
@@ -651,10 +660,10 @@
 
     function createDefaultPlans() {
       return [
-        { id: 1, name: 'แผนที่ 1', isOpen: true, term: 48, campaignIdx: -1, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 4 },
-        { id: 2, name: 'แผนที่ 2', isOpen: true, term: 60, campaignIdx: -1, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 },
-        { id: 3, name: 'แผนที่ 3', isOpen: false, term: 72, campaignIdx: -1, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 },
-        { id: 4, name: 'แผนที่ 4', isOpen: false, term: 84, campaignIdx: -1, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 }
+        { id: 1, name: 'แผนที่ 1', isOpen: true, term: 48, campaignIdx: -1, isManualRate: false, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 4 },
+        { id: 2, name: 'แผนที่ 2', isOpen: true, term: 60, campaignIdx: -1, isManualRate: false, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 },
+        { id: 3, name: 'แผนที่ 3', isOpen: false, term: 72, campaignIdx: -1, isManualRate: false, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 },
+        { id: 4, name: 'แผนที่ 4', isOpen: false, term: 84, campaignIdx: -1, isManualRate: false, customFinanceText: '', customCampaignText: '', downPct: 25, downAmt: 0, downMode: 'pct', useSpecialDown: false, customRate: '', isBeginning: false, autoBeginningTriggered: false, isSpecialDisc: false, specialDiscPct: 0.10, specialDiscLabel: 'ประกันชีวิต MRTA', isSubsidy: false, subCustomerRate: '', commPct: 8, commYears: 5 }
       ];
     }
 
@@ -662,6 +671,7 @@
       return {
         term: 60,
         campaignIdx: -1,
+        isManualRate: false,
         customFinanceText: '',
         customCampaignText: '',
         downPct: 25,
@@ -689,7 +699,9 @@
         actAmt: 646,
         actManual: false,
         chkReg: true,
+        regType: 'individual',
         regAmt: 3500,
+        regManual: false,
         downDiscount: 0,
         chkVat: true,
         vatAmt: 0,
@@ -812,7 +824,6 @@
 
     // ==================== UNIVERSAL RATE CELL, COMM STEP, HIGH-DOWN & EXPIRE PARSERS ====================
 
-    // แยกค่าดอกเบี้ยและเครื่องหมาย * (Auto-Beginning เช่น "1.69*" หรือ "0.00**")
     function parseRateCell(raw) {
       if (raw === null || raw === undefined) return { rate: null, isAutoBeginning: false };
       const str = String(raw).trim();
@@ -834,7 +845,6 @@
       return parseRateCell(v).rate !== null;
     }
 
-    // แปลงชุดค่าคอม: รองรับทั้งแบบปกติ "1%, 5%, 8%" และแบบกำหนดส่วนต่างเอง "0%:-0.20, 5%:-0.10, 8%:0, 12%:+0.15"
     function parseCommStepConfig(rawStrOrArr, baseCommPct = 8) {
       const baseVal = Number(baseCommPct);
       const safeBase = isNaN(baseVal) ? 8 : baseVal;
@@ -883,7 +893,6 @@
       return parseCommStepConfig(rawStrOrArr, baseCommPct).options;
     }
 
-    // แปลงกฎดาวน์สูงบวกดอกเบี้ย เช่น "35:+0.10, 40:+0.20"
     function parseHighDownRules(rawStr) {
       if (!rawStr || typeof rawStr !== 'string') return [];
       return rawStr
@@ -918,8 +927,33 @@
       if (!cp || !cp.expireDate) return false;
       const raw = String(cp.expireDate).trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
-      const todayStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
+      const todayStr = new Date().toLocaleDateString('en-CA');
       return raw < todayStr;
+    }
+
+    // ขยายวันหมดอายุออกไป 1 เดือน (อิงวันสิ้นเดือนอัตโนมัติ เช่น 2026-11-30 → 2026-12-31)
+    function addOneMonthToDateStr(dateStr) {
+      const raw = String(dateStr || '').trim();
+      const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) {
+        const now = new Date();
+        const nextY = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+        const nextM = now.getMonth() === 11 ? 1 : now.getMonth() + 2;
+        const lastDay = new Date(nextY, nextM, 0).getDate();
+        return `${nextY}-${String(nextM).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      }
+      const year = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10);
+      const day = parseInt(match[3], 10);
+      const lastDayOfOrigMonth = new Date(year, month, 0).getDate();
+      const isEndOfMonth = day === lastDayOfOrigMonth;
+
+      const nextYear = month === 12 ? year + 1 : year;
+      const nextMonth = month === 12 ? 1 : month + 1;
+      const lastDayOfNextMonth = new Date(nextYear, nextMonth, 0).getDate();
+      const nextDay = isEndOfMonth ? lastDayOfNextMonth : Math.min(day, lastDayOfNextMonth);
+
+      return `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}`;
     }
 
     function doesCampaignMatchGrade(cp, gradeText) {
@@ -928,7 +962,6 @@
       const cleanGrade = cleanDisplaySpaces(String(gradeText || '').replace(/\(.*?\)/g, '')).toUpperCase();
       if (!cleanGrade) return { matched: true, specificity: 0 };
 
-      // รองรับรูปแบบยกเว้น เช่น "!V" หรือ "ยกเว้น V"
       const isExclude = rule.startsWith('!') || rule.startsWith('ยกเว้น');
       const targetStr = rule.replace(/^(!|ยกเว้น)\s*/i, '').trim();
       const targets = targetStr.split(/[,/|]+/).map(s => s.trim()).filter(Boolean);
@@ -936,7 +969,6 @@
 
       const matchesAnyToken = targets.some(tok => {
         if (cleanGrade === tok) return true;
-        // ป้องกัน "V" ไปชนกับ "VL" หรือ "SV"
         if (tok.length <= 2) {
           const words = cleanGrade.split(/[\s\-_/]+/);
           return words.includes(tok);
@@ -1216,7 +1248,11 @@
       car.insurance = car.insuranceNormal;
 
       car.actFee = car.actFee !== undefined && num(car.actFee) > 0 ? num(car.actFee) : 646;
-      if (car.regFee === undefined) car.regFee = 3500;
+      car.regFee = car.regFee !== undefined ? num(car.regFee) : 3500;
+      car.regFeeCorp = (car.regFeeCorp !== undefined && car.regFeeCorp !== null && car.regFeeCorp !== '')
+        ? num(car.regFeeCorp)
+        : car.regFee;
+
       const baseMg = car.mg !== undefined ? num(car.mg) : 0;
       if (car.mgNormal === undefined) car.mgNormal = baseMg;
       if (car.mgSpecial === undefined) car.mgSpecial = car.mgNormal;
@@ -1356,7 +1392,6 @@
       return [...seen.values()];
     }
 
-    // จัดลำดับการจับคู่: 1) รุ่นตรงเป๊ะ + เกรดตรงเป๊ะ → 2) รุ่นตรงเป๊ะ (ทุกเกรด) → 3) รุ่นใกล้เคียง → 4) ทุกรุ่น
     function getFilteredCampaignsForPlan(financeText, mode = 'standard', modelOverride = null, gradeOverride = null) {
       const targetFinKey = getFinanceFolderKey(financeText);
       const targetModel = modelOverride !== null ? modelOverride : state.selectedModel;
@@ -1932,7 +1967,7 @@
         </div>
       `;
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 2 — พิมพ์ "ต่อชุดที่ 3" เพื่อรับโค้ดชุดถัดไป] ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 2 — พิมพ์ "ต่อชุดที่ 3" เพื่อรับชุดที่ 3 และ 4] ====================
 // ==================== DYNAMIC AVAILABLE TERMS (กรองตามขั้นดาวน์จริง) & COMM YEARS ====================
 
     function getAvailableMonthsForCampaign(campaignIdx) {
@@ -1947,8 +1982,9 @@
       return validMonths.length > 0 ? validMonths : AVAILABLE_MONTHS;
     }
 
-    // กรองจำนวนงวดเฉพาะที่มีตัวเลขจริงใน "แถวดาวน์ที่เลือกอยู่" (ใช้ได้กับทุกแบรนด์)
+    // กรองจำนวนงวดเฉพาะที่มีตัวเลขจริงใน "แถวดาวน์ที่เลือกอยู่" (หากเป็นโหมดกรอกดอกเบี้ยเอง เปิดทุกงวดอิสระ)
     function getAvailableMonthsForPlan(plan) {
+      if (plan && plan.isManualRate) return AVAILABLE_MONTHS;
       const cp = plan && plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
       if (!cp) return AVAILABLE_MONTHS;
       if (cp.isEasyPay) return [cp.balloonTerm || 60];
@@ -1963,13 +1999,15 @@
 
     function getMaxCommYearsForCampaign(campaignIdx) {
       const cp = campaignIdx >= 0 ? state.campaigns[campaignIdx] : null;
-      const cap = cp && cp.comMaxYears !== undefined ? num(cp.comMaxYears) : 5;
+      if (!cp) return 8;
+      const cap = cp.comMaxYears !== undefined ? num(cp.comMaxYears) : 5;
       return Math.min(Math.max(cap, 1), 8);
     }
 
     function getDefaultCommYearsForTerm(termMonths, campaignIdx) {
       const yrs = Math.ceil((Number(termMonths) || 48) / 12);
-      const maxCap = getMaxCommYearsForCampaign(campaignIdx);
+      const cp = campaignIdx >= 0 ? state.campaigns[campaignIdx] : null;
+      const maxCap = cp ? getMaxCommYearsForCampaign(campaignIdx) : 5;
       return Math.min(Math.max(yrs, 2), maxCap);
     }
 
@@ -1978,6 +2016,11 @@
       const easyPool = getCampaignsMatchingBrandAndMode('balloon');
 
       state.plans.forEach((p, idx) => {
+        if (p.isManualRate) {
+          p.campaignIdx = -1;
+          if (!p.commYears) p.commYears = getDefaultCommYearsForTerm(p.term, -1);
+          return;
+        }
         const curCp = p.campaignIdx >= 0 ? state.campaigns[p.campaignIdx] : null;
         if (!curCp || curCp.isEasyPay || (state.selectedBrand && curCp.brand && curCp.brand !== state.selectedBrand)) {
           p.campaignIdx = stdPool.length > 0 ? stdPool[0].index : -1;
@@ -1997,6 +2040,15 @@
           syncAutoBeginningForPlan(p);
         }
       });
+
+      if (state.balloonPlan.isManualRate) {
+        state.balloonPlan.campaignIdx = -1;
+        state.balloonPlan.term = Number(state.balloonPlan.term || 60);
+        if (!state.balloonPlan.commYears) {
+          state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, -1);
+        }
+        return;
+      }
 
       const curBalCp = state.balloonPlan.campaignIdx >= 0 ? state.campaigns[state.balloonPlan.campaignIdx] : null;
       if (!curBalCp || !curBalCp.isEasyPay || (state.selectedBrand && curBalCp.brand && curBalCp.brand !== state.selectedBrand)) {
@@ -2084,23 +2136,25 @@
         const brandObj = BRANDS.find(b => b.id === state.selectedBrand);
         if (brandObj) ensureBrandLogoDataUrl(brandObj);
       } else if (newStep === 'balloon') {
-        const matchedPool = getFilteredCampaignsForPlan('', 'balloon', state.selectedModel, state.selectedGradeText);
-        const matchedEasy = matchedPool[0] || null;
+        if (!state.balloonPlan.isManualRate) {
+          const matchedPool = getFilteredCampaignsForPlan('', 'balloon', state.selectedModel, state.selectedGradeText);
+          const matchedEasy = matchedPool[0] || null;
 
-        if (matchedEasy) {
-          const eCp = matchedEasy.cp;
-          state.balloonPlan.campaignIdx = matchedEasy.index;
-          state.balloonPlan.term = Number(eCp.balloonTerm || 60);
-          state.balloonPlan.customFinanceText = '';
-          state.balloonPlan.customCampaignText = '';
-          state.balloonPlan.balloonPct = num(eCp.balloonPct) || 30;
-          state.balloonPlan.commPct = Number(eCp.easyCommCol1 ?? eCp.comPct ?? 8);
-          state.balloonPlan.customRate = '';
-        } else {
-          state.balloonPlan.campaignIdx = -1;
-          state.balloonPlan.term = 60;
-          state.balloonPlan.customFinanceText = '';
-          state.balloonPlan.customCampaignText = '';
+          if (matchedEasy) {
+            const eCp = matchedEasy.cp;
+            state.balloonPlan.campaignIdx = matchedEasy.index;
+            state.balloonPlan.term = Number(eCp.balloonTerm || 60);
+            state.balloonPlan.customFinanceText = '';
+            state.balloonPlan.customCampaignText = '';
+            state.balloonPlan.balloonPct = num(eCp.balloonPct) || 30;
+            state.balloonPlan.commPct = Number(eCp.easyCommCol1 ?? eCp.comPct ?? 8);
+            state.balloonPlan.customRate = '';
+          } else {
+            state.balloonPlan.campaignIdx = -1;
+            state.balloonPlan.term = 60;
+            state.balloonPlan.customFinanceText = '';
+            state.balloonPlan.customCampaignText = '';
+          }
         }
         ensureValidTermsForPlans();
       } else if (newStep === 'calc') {
@@ -2372,7 +2426,7 @@
       `;
     }
 
-    // ==================== 1. หน้าคำนวณผ่อนมาตรฐาน (4 แผน — Auto-Beginning *, ส่วนลดพิเศษลูกค้า, Strict Table-Driven) ====================
+    // ==================== 1. หน้าคำนวณผ่อนมาตรฐาน (4 แผน — รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
 
     function renderCalculator() {
       const cardColors = [
@@ -2393,16 +2447,19 @@
 
               <div class="space-y-4">
                 ${state.plans.map((p, idx) => {
-                  const cpObj = (p.campaignIdx >= 0 && state.campaigns[p.campaignIdx] && !state.campaigns[p.campaignIdx].isEasyPay)
+                  const isManual = Boolean(p.isManualRate);
+                  const cpObj = (!isManual && p.campaignIdx >= 0 && state.campaigns[p.campaignIdx] && !state.campaigns[p.campaignIdx].isEasyPay)
                     ? state.campaigns[p.campaignIdx]
                     : null;
                   const begDisc = cpObj ? num(cpObj.beginningDiscount ?? 0.10) : 0.10;
-                  const cellInfo = typeof getTableRateInfoForPlan === 'function' ? getTableRateInfoForPlan(p) : { rate: null, isAutoBeginning: false };
+                  const cellInfo = (!isManual && typeof getTableRateInfoForPlan === 'function') ? getTableRateInfoForPlan(p) : { rate: null, isAutoBeginning: false };
                   const effectiveRate = getEffectiveRateAfterBeginning(p);
                   const commDiff = getCommRateAdjustment(p);
                   const badgeColors = ['bg-sky-100 text-sky-800', 'bg-emerald-100 text-emerald-800', 'bg-amber-100 text-amber-800', 'bg-purple-100 text-purple-800'];
                   const displayFinanceText = p.customFinanceText !== '' ? p.customFinanceText : (cpObj ? cpObj.finance : '');
-                  const displayCampText = p.customCampaignText !== '' ? p.customCampaignText : (cpObj ? getCampaignDisplayLabel(cpObj) : '');
+                  const displayCampText = isManual
+                    ? (p.customCampaignText !== '' ? p.customCampaignText : MANUAL_CAMPAIGN_LABEL)
+                    : (p.customCampaignText !== '' ? p.customCampaignText : (cpObj ? getCampaignDisplayLabel(cpObj) : ''));
                   const filteredCamps = getFilteredCampaignsForPlan(displayFinanceText, 'standard');
                   const availableTerms = getAvailableMonthsForPlan(p);
                   const hasSpecialRow = hasValidSpecialDownRow(cpObj);
@@ -2413,8 +2470,13 @@
                   const rateInputVal = effectiveRate !== null ? effectiveRate.toFixed(2) : '';
                   const subBaseVal = effectiveRate !== null ? effectiveRate.toFixed(2) : '-';
                   const subDefaultVal = effectiveRate !== null ? Math.max(effectiveRate - 0.5, 0).toFixed(2) : '';
+                  const isExp = Boolean(cpObj && isCampaignExpired(cpObj));
                   const campCodeBadge = cpObj && cpObj.campaignCode ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${cpObj.campaignCode}</span>` : '';
-                  const expiredBadge = cpObj && isCampaignExpired(cpObj) ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-orange-100 text-orange-800 border border-orange-300">⚠️ หมดอายุ ${cpObj.expireDate}</span>` : '';
+                  const expiredBadge = isExp ? `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-orange-100 text-orange-800 border border-orange-300">⚠️ หมดอายุ ${cpObj.expireDate}</span>
+                    <button type="button" onclick="extendCampaignExpiryByOneMonth(${p.campaignIdx})" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors" title="ขยายวันหมดอายุแคมเปญนี้ออกไปอีก 1 เดือนอัตโนมัติ">🔄 ขยายเวลา +1 เดือน</button>
+                  ` : '';
+                  const manualBadge = isManual ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 text-blue-800 border border-blue-200">✏️ กรอกดอกเบี้ยเอง</span>` : '';
 
                   return `
                     <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border ${p.isOpen ? 'border-slate-200/90' : 'border-slate-200/50 opacity-75'} transition-all">
@@ -2422,6 +2484,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                           <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${badgeColors[idx]}">${p.name}</span>
                           <h3 class="font-bold text-slate-800 text-sm sm:text-base">รายละเอียดไฟแนนซ์และแคมเปญดอกเบี้ย</h3>
+                          ${manualBadge}
                           ${campCodeBadge}
                           ${expiredBadge}
                         </div>
@@ -2448,11 +2511,12 @@
                         <div>
                           <label class="block text-xs font-medium text-slate-500 mb-1.5">เลือกแคมเปญไฟแนนซ์ <span class="text-[10px] text-slate-400">(เฉพาะแคมเปญผ่อนมาตรฐาน)</span></label>
                           <div class="relative flex items-center">
-                            <input type="text" id="plan-${p.id}-campInput" value="${displayCampText}" oninput="updatePlanCampaignText(${p.id}, this.value)" placeholder="เลือกแคมเปญ หรือคลิกพิมพ์เอง" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 pr-10 text-sm font-semibold text-slate-800 outline-none">
+                            <input type="text" id="plan-${p.id}-campInput" value="${displayCampText}" oninput="updatePlanCampaignText(${p.id}, this.value)" placeholder="เลือกแคมเปญ หรือเลือก -- กรอกดอกเบี้ยเอง --" class="w-full ${isManual ? 'bg-blue-50/60 border-blue-300 text-blue-900' : 'bg-slate-50 border-slate-200 text-slate-800'} border focus:border-blue-500 focus:bg-white rounded-xl p-3 pr-10 text-sm font-semibold outline-none">
                             <div class="absolute inset-y-0 right-0 w-10 flex items-center justify-center">
                               <span class="text-slate-400 pointer-events-none text-xs">▼</span>
-                              <select onchange="handleMobileSelect(this, function(v){ updatePlanCampaign(${p.id}, v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="เลือกแคมเปญจากระบบ">
+                              <select onchange="handleMobileSelect(this, function(v){ updatePlanCampaign(${p.id}, v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="เลือกแคมเปญจากระบบ หรือเลือกกรอกดอกเบี้ยเอง">
                                 <option value="">-- เลือกแคมเปญไฟแนนซ์ --</option>
+                                <option value="${MANUAL_CAMPAIGN_VALUE}">${MANUAL_CAMPAIGN_LABEL}</option>
                                 ${filteredCamps.map(item => `<option value="${item.index}">${getCampaignDisplayLabel(item.cp)}</option>`).join('')}
                               </select>
                             </div>
@@ -2460,13 +2524,13 @@
                         </div>
 
                         <div>
-                          <label class="block text-xs font-medium text-slate-500 mb-1.5">จำนวนงวดที่ผ่อน (เดือน) <span class="text-[10px] text-blue-600 font-normal">(แสดงเฉพาะงวดที่มีในขั้นดาวน์นี้)</span></label>
+                          <label class="block text-xs font-medium text-slate-500 mb-1.5">จำนวนงวดที่ผ่อน (เดือน) <span class="text-[10px] text-blue-600 font-normal">${isManual ? '(เลือกงวดได้อิสระ)' : '(แสดงเฉพาะงวดที่มีในขั้นดาวน์นี้)'}</span></label>
                           <div class="relative flex items-center">
                             <input type="number" id="plan-${p.id}-termInput" value="${p.term}" min="1" max="120" oninput="updatePlanTermTyped(${p.id}, this.value)" placeholder="พิมพ์จำนวนเดือน เช่น 48" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 pr-24 text-sm font-bold text-slate-800 outline-none">
                             <span id="plan-${p.id}-yearHint" class="absolute right-10 text-xs text-slate-400 font-semibold pointer-events-none">(${Number((p.term/12).toFixed(1))} ปี)</span>
                             <div class="absolute inset-y-0 right-0 w-10 flex items-center justify-center">
                               <span class="text-slate-400 pointer-events-none text-xs">▼</span>
-                              <select id="plan-${p.id}-termSelect" onchange="handleMobileSelect(this, function(v){ updatePlanTerm(${p.id}, v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="เลือกจำนวนงวดที่มีในขั้นดาวน์นี้">
+                              <select id="plan-${p.id}-termSelect" onchange="handleMobileSelect(this, function(v){ updatePlanTerm(${p.id}, v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="เลือกจำนวนงวดที่ผ่อน">
                                 <option value="">-- เลือกจำนวนงวด --</option>
                                 ${availableTerms.map(m => `<option value="${m}">${m} เดือน (${m/12} ปี)</option>`).join('')}
                               </select>
@@ -2490,10 +2554,13 @@
                           <input type="text" id="plan-${p.id}-downAmt" value="${fmt(p.downAmt)}" oninput="updatePlanDownAmt(${p.id}, this.value)" onblur="this.value=fmt(num(this.value))" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-slate-800 outline-none">
                         </div>
 
-                        <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ -->
-                        <div id="plan-${p.id}-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex items-center gap-2">
-                          <span>⚠️</span>
-                          <span id="plan-${p.id}-minLoanWarnText"></span>
+                        <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (+ ปุ่มขยายเวลา +1 เดือน) -->
+                        <div id="plan-${p.id}-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <span>⚠️</span>
+                            <span id="plan-${p.id}-minLoanWarnText"></span>
+                          </div>
+                          ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${p.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors shrink-0">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
                         </div>
 
                         <div class="sm:col-span-2">
@@ -2501,14 +2568,16 @@
                             <label class="text-xs font-medium text-slate-500">
                               อัตราดอกเบี้ย (% ต่อปี)
                               <span class="text-blue-600 font-normal" id="plan-${p.id}-rateHint">
-                                ${effectiveRate !== null
-                                  ? `(คอม ${p.commPct ?? 8}% ${commDiff !== 0 ? `[${commDiff > 0 ? '+' : ''}${commDiff.toFixed(2)}%] ` : ''}${cellInfo.isAutoBeginning ? (p.isBeginning ? '• เรท Beginning จากตาราง*' : `• เอาติ๊ก Beginning ออก (+${begDisc.toFixed(2)}%)`) : (p.isBeginning ? `• หัก Beginning -${begDisc.toFixed(2)}%` : '• อัตโนมัติตามตาราง/แก้ได้')})`
-                                  : '(ไม่มีเรทในตาราง — เปลี่ยนงวด/ดาวน์ หรือพิมพ์ดอกเบี้ยเอง)'}
+                                ${isManual
+                                  ? `(กรอกดอกเบี้ยเอง • คอม ${p.commPct ?? 8}% เลือกอิสระในหน้าคำนวณกำไร${p.isBeginning ? ` • หัก Beginning -${begDisc.toFixed(2)}%` : ''})`
+                                  : (effectiveRate !== null
+                                    ? `(คอม ${p.commPct ?? 8}% ${commDiff !== 0 ? `[${commDiff > 0 ? '+' : ''}${commDiff.toFixed(2)}%] ` : ''}${cellInfo.isAutoBeginning ? (p.isBeginning ? '• เรท Beginning จากตาราง*' : `• เอาติ๊ก Beginning ออก (+${begDisc.toFixed(2)}%)`) : (p.isBeginning ? `• หัก Beginning -${begDisc.toFixed(2)}%` : '• อัตโนมัติตามตาราง/แก้ได้')})`
+                                    : '(ไม่มีเรทในตาราง — เปลี่ยนงวด/ดาวน์ หรือพิมพ์ดอกเบี้ยเอง)')}
                               </span>
                             </label>
-                            ${p.customRate !== '' ? `<button type="button" onclick="resetPlanRate(${p.id})" class="text-[11px] text-blue-600 hover:underline font-semibold">↺ คืนค่าตามตาราง</button>` : ''}
+                            ${!isManual && cpObj && p.customRate !== '' ? `<button type="button" onclick="resetPlanRate(${p.id})" class="text-[11px] text-blue-600 hover:underline font-semibold">↺ คืนค่าตามตาราง</button>` : ''}
                           </div>
-                          <input type="number" id="plan-${p.id}-rateInput" step="0.01" value="${rateInputVal}" placeholder="-" oninput="updatePlanCustomRate(${p.id}, this.value)" class="w-full bg-blue-50/60 border border-blue-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-blue-800 outline-none transition-colors">
+                          <input type="number" id="plan-${p.id}-rateInput" step="0.01" value="${rateInputVal}" placeholder="${isManual ? 'พิมพ์ดอกเบี้ยเอง เช่น 2.49' : '-'}" oninput="updatePlanCustomRate(${p.id}, this.value)" class="w-full bg-blue-50/60 border border-blue-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-blue-800 outline-none transition-colors">
                         </div>
 
                         <!-- ปุ่มตัวเลือก 3 โหมด: Beginning (*) / ส่วนลดดอกเบี้ยพิเศษ / ซับดอกเบี้ย -->
@@ -2637,19 +2706,22 @@
       `;
     }
 
-    // ==================== 2. หน้าคำนวณ BALLOON (รองรับ 48/60/72 เดือน + ส่วนลดพิเศษลูกค้า) ====================
+    // ==================== 2. หน้าคำนวณ BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
 
     function renderBalloonPage() {
       const bp = state.balloonPlan;
-      const cpObj = (bp.campaignIdx >= 0 && state.campaigns[bp.campaignIdx] && state.campaigns[bp.campaignIdx].isEasyPay)
+      const isManual = Boolean(bp.isManualRate);
+      const cpObj = (!isManual && bp.campaignIdx >= 0 && state.campaigns[bp.campaignIdx] && state.campaigns[bp.campaignIdx].isEasyPay)
         ? state.campaigns[bp.campaignIdx]
         : null;
       bp.term = Number(bp.term || cpObj?.balloonTerm || 60);
-      const autoRate = getAutoRateForPlan(bp);
+      const autoRate = isManual ? null : getAutoRateForPlan(bp);
       const effBalRate = bp.customRate !== '' ? num(bp.customRate) : (autoRate !== null ? Math.max(autoRate - (bp.isSpecialDisc ? num(bp.specialDiscPct) : 0), 0) : null);
       const displayRateStr = effBalRate !== null ? effBalRate.toFixed(2) : '';
       const displayFinanceText = bp.customFinanceText !== '' ? bp.customFinanceText : (cpObj ? cpObj.finance : '');
-      const displayCampText = bp.customCampaignText !== '' ? bp.customCampaignText : (cpObj ? getCampaignDisplayLabel(cpObj) : '');
+      const displayCampText = isManual
+        ? (bp.customCampaignText !== '' ? bp.customCampaignText : MANUAL_CAMPAIGN_LABEL)
+        : (bp.customCampaignText !== '' ? bp.customCampaignText : (cpObj ? getCampaignDisplayLabel(cpObj) : ''));
       const uniqueFinances = getUniqueFinanceCompanies('balloon');
       const filteredCamps = getFilteredCampaignsForPlan(displayFinanceText, 'balloon');
       const hasSpecialRow = hasValidSpecialDownRow(cpObj);
@@ -2657,6 +2729,7 @@
       const specialOptionText = specialLabel.includes('%') || num(specialLabel) === 0
         ? `ดาวน์ ${specialLabel.replace('%', '')}% (เรทพิเศษ)`
         : `ดาวน์ ${fmt(num(specialLabel))} ฿ (เรทพิเศษ)`;
+      const isExp = Boolean(cpObj && isCampaignExpired(cpObj));
 
       return `
         <div class="min-h-screen flex flex-col bg-slate-100/80">
@@ -2671,8 +2744,12 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-purple-100 text-purple-800">🎈 BALLOON / EASY PAY</span>
                     <h3 class="font-bold text-slate-800 text-sm sm:text-base">ตั้งค่าแผนการผ่อนชำระแบบบอลลูน (${bp.term} เดือน)</h3>
+                    ${isManual ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 text-purple-800 border border-purple-200">✏️ กรอกดอกเบี้ยเอง</span>` : ''}
                     ${cpObj && cpObj.campaignCode ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${cpObj.campaignCode}</span>` : ''}
-                    ${cpObj && isCampaignExpired(cpObj) ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-orange-100 text-orange-800 border border-orange-300">⚠️ หมดอายุ ${cpObj.expireDate}</span>` : ''}
+                    ${isExp ? `
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-orange-100 text-orange-800 border border-orange-300">⚠️ หมดอายุ ${cpObj.expireDate}</span>
+                      <button type="button" onclick="extendCampaignExpiryByOneMonth(${bp.campaignIdx})" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors" title="ขยายวันหมดอายุแคมเปญนี้ออกไปอีก 1 เดือนอัตโนมัติ">🔄 ขยายเวลา +1 เดือน</button>
+                    ` : ''}
                   </div>
                 </div>
 
@@ -2694,11 +2771,12 @@
                   <div>
                     <label class="block text-xs font-medium text-slate-500 mb-1.5">เลือกแคมเปญไฟแนนซ์ <span class="text-[10px] text-purple-600">(เฉพาะ EASY PAY)</span></label>
                     <div class="relative flex items-center">
-                      <input type="text" id="balloon-campInput" value="${displayCampText}" oninput="state.balloonPlan.customCampaignText=this.value" placeholder="พิมพ์ชื่อแคมเปญ หรือกด ▼ เลือก" class="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-3 pr-10 text-sm font-semibold text-slate-800 outline-none">
+                      <input type="text" id="balloon-campInput" value="${displayCampText}" oninput="state.balloonPlan.customCampaignText=this.value" placeholder="เลือกแคมเปญ หรือเลือก -- กรอกดอกเบี้ยเอง --" class="w-full ${isManual ? 'bg-purple-50/70 border-purple-300 text-purple-900' : 'bg-slate-50 border-slate-200 text-slate-800'} border focus:border-purple-500 focus:bg-white rounded-xl p-3 pr-10 text-sm font-semibold outline-none">
                       <div class="absolute inset-y-0 right-0 w-10 flex items-center justify-center">
                         <span class="text-slate-400 pointer-events-none text-xs">▼</span>
-                        <select onchange="handleMobileSelect(this, function(v){ updateBalloonCampaign(v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <select onchange="handleMobileSelect(this, function(v){ updateBalloonCampaign(v); })" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="เลือกแคมเปญ EASY PAY หรือเลือกกรอกดอกเบี้ยเอง">
                           <option value="">-- เลือกแคมเปญ EASY PAY --</option>
+                          <option value="${MANUAL_CAMPAIGN_VALUE}">${MANUAL_CAMPAIGN_LABEL}</option>
                           ${filteredCamps.map(item => `<option value="${item.index}">${getCampaignDisplayLabel(item.cp)}</option>`).join('')}
                         </select>
                       </div>
@@ -2728,10 +2806,13 @@
                     <input type="text" id="balloon-downAmt" value="${fmt(bp.downAmt)}" oninput="updateBalloonDownAmt(this.value)" onblur="this.value=fmt(num(this.value))" class="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-slate-800 outline-none">
                   </div>
 
-                  <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม (โหมดบอลลูน) -->
-                  <div id="balloon-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex items-center gap-2">
-                    <span>⚠️</span>
-                    <span id="balloon-minLoanWarnText"></span>
+                  <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (โหมดบอลลูน) -->
+                  <div id="balloon-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span>⚠️</span>
+                      <span id="balloon-minLoanWarnText"></span>
+                    </div>
+                    ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${bp.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors shrink-0">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
                   </div>
 
                   <div class="sm:col-span-2 p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
@@ -2751,10 +2832,10 @@
 
                   <div class="sm:col-span-2">
                     <div class="flex justify-between items-center mb-1.5">
-                      <label class="text-xs font-medium text-slate-500">อัตราดอกเบี้ย r (% ต่อปี) <span id="balloon-rateHint" class="text-purple-600 font-normal">(คอม ${bp.commPct ?? 8}% • ดึงตรงจากคอลัมน์คอมในตาราง Easy Pay)</span></label>
-                      ${bp.customRate !== '' ? `<button type="button" onclick="state.balloonPlan.customRate='';render();" class="text-[11px] text-purple-600 hover:underline font-semibold">↺ คืนค่าตามตาราง${autoRate !== null ? ` (${autoRate.toFixed(2)}%)` : ''}</button>` : ''}
+                      <label class="text-xs font-medium text-slate-500">อัตราดอกเบี้ย r (% ต่อปี) <span id="balloon-rateHint" class="text-purple-600 font-normal">${isManual ? `(กรอกดอกเบี้ยเอง • คอม ${bp.commPct ?? 8}% เลือกอิสระในหน้าคำนวณกำไร)` : `(คอม ${bp.commPct ?? 8}% • ดึงตรงจากคอลัมน์คอมในตาราง Easy Pay)`}</span></label>
+                      ${!isManual && cpObj && bp.customRate !== '' ? `<button type="button" onclick="state.balloonPlan.customRate='';render();" class="text-[11px] text-purple-600 hover:underline font-semibold">↺ คืนค่าตามตาราง${autoRate !== null ? ` (${autoRate.toFixed(2)}%)` : ''}</button>` : ''}
                     </div>
-                    <input type="number" id="balloon-rateInput" step="0.01" value="${displayRateStr}" placeholder="-" oninput="updateBalloonCustomRate(this.value)" class="w-full bg-purple-50/40 border border-purple-200 focus:border-purple-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-purple-900 outline-none transition-colors">
+                    <input type="number" id="balloon-rateInput" step="0.01" value="${displayRateStr}" placeholder="${isManual ? 'พิมพ์ดอกเบี้ยเอง เช่น 2.99' : '-'}" oninput="updateBalloonCustomRate(this.value)" class="w-full bg-purple-50/40 border border-purple-200 focus:border-purple-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-purple-900 outline-none transition-colors">
                   </div>
 
                   <!-- ส่วนลดดอกเบี้ยพิเศษสำหรับแผนบอลลูน -->
@@ -2865,7 +2946,7 @@
                   <h3 class="font-bold text-slate-800 text-sm sm:text-base">การคำนวณยอดชำระสุทธิวันรับรถ และงบกำไร (โหมดซื้อสด)</h3>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                  ในโหมดซื้อสด เมื่อกดปุ่ม <strong>"คำนวณรายรับ / รายจ่าย / กำไร (ฝั่งเซลล์)"</strong> ระบบจะดึงค่า <strong>MG other-ซื้อสด</strong>, <strong>ค่าประกันภัยชั้น 1 (ของ MG other)</strong> และ <strong>ค่า พ.ร.บ. ประจำรุ่นรถ</strong> มาคำนวณให้อัตโนมัติ และตัดแถวส่วนลดดาวน์ / VAT 7% ออกตามมาตรฐานการซื้อสด
+                  ในโหมดซื้อสด เมื่อกดปุ่ม <strong>"คำนวณรายรับ / รายจ่าย / กำไร (ฝั่งเซลล์)"</strong> ระบบจะดึงค่า <strong>MG other-ซื้อสด</strong>, <strong>ค่าประกันภัยชั้น 1 (ของ MG other)</strong>, <strong>ค่า พ.ร.บ. ประจำรุ่นรถ</strong> และ <strong>ค่าจดทะเบียน (บุคคล/นิติบุคคล)</strong> มาคำนวณให้อัตโนมัติ และตัดแถวส่วนลดดาวน์ / VAT 7% ออกตามมาตรฐานการซื้อสด
                 </p>
               </div>
             </div>
@@ -3166,7 +3247,7 @@
       `;
     }
 
-    // ==================== 5. หน้าตั้งค่าระบบ (Universal 2-Layer Finance Manager + ค่า พ.ร.บ. รายรุ่นรถ) ====================
+    // ==================== 5. หน้าตั้งค่าระบบ (เพิ่มปุ่มขยายทั้งกลุ่ม +1 เดือน และแยกค่าจดทะเบียน บุคคล / นิติบุคคล) ====================
 
     function getCampaignsForCurrentBrand() {
       const brandId = state.selectedBrand;
@@ -3242,7 +3323,7 @@
       const easyCol1 = editingCamp && editingCamp.easyCommCol1 !== undefined ? editingCamp.easyCommCol1 : 8;
       const easyCol2 = editingCamp && editingCamp.easyCommCol2 !== undefined ? editingCamp.easyCommCol2 : 16;
 
-      // 1. จัดกลุ่มแคมเปญไฟแนนซ์แบบ 2 ชั้น
+      // 1. จัดกลุ่มแคมเปญไฟแนนซ์แบบ 2 ชั้น (+ นับรายการหมดอายุต่อไฟแนนซ์และต่อกลุ่ม)
       const financeFoldersMap = {};
       brandCampaignsIndexed.forEach(({ cp, idx }) => {
         const finKey = getFinanceFolderKey(cp.finance);
@@ -3251,19 +3332,24 @@
             finKey,
             displayName: cleanDisplaySpaces(cp.finance || 'ไม่ระบุไฟแนนซ์'),
             totalCount: 0,
+            expiredCount: 0,
             subCampaigns: {}
           };
         }
         financeFoldersMap[finKey].totalCount++;
+        const isExpItem = isCampaignExpired(cp);
+        if (isExpItem) financeFoldersMap[finKey].expiredCount++;
 
         const campKey = getCampaignSubFolderKey(cp.campaignName || cp.name);
         if (!financeFoldersMap[finKey].subCampaigns[campKey]) {
           financeFoldersMap[finKey].subCampaigns[campKey] = {
             campKey,
             displayName: cleanDisplaySpaces(cp.campaignName || cp.name || 'STANDARD').toUpperCase(),
+            expiredCount: 0,
             items: []
           };
         }
+        if (isExpItem) financeFoldersMap[finKey].subCampaigns[campKey].expiredCount++;
         financeFoldersMap[finKey].subCampaigns[campKey].items.push({ cp, idx });
       });
 
@@ -3325,9 +3411,9 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">UNIVERSAL EXCEL / CSV + D1 CLOUD SYNC</span>
                     <span class="text-xs text-slate-300 font-semibold">แบรนด์: <strong class="text-amber-300">${brandObj.name}</strong></span>
                   </div>
-                  <h2 class="text-base sm:text-lg font-extrabold tracking-tight">📊 จัดการข้อมูลด้วย Excel (รุ่นรถ+พ.ร.บ. • อุปกรณ์ • ตารางดอกเบี้ยครบทุกเงื่อนไข)</h2>
+                  <h2 class="text-base sm:text-lg font-extrabold tracking-tight">📊 จัดการข้อมูลด้วย Excel (รุ่นรถ+ทะเบียนบุคคล/นิติบุคคล • อุปกรณ์ • ตารางดอกเบี้ย)</h2>
                   <p class="text-xs text-slate-300 leading-relaxed">
-                    กด <strong>"📤 ส่งออกไฟล์ต้นแบบ"</strong> เพื่อรับไฟล์ <code class="text-amber-300">.xlsx</code> (รองรับทั้ง <code>ActFee</code>, <code>*</code> Beginning, <code>FreeAct</code>, <code>KickBack</code>, เกณฑ์ขั้นต่ำ และไฟล์ Excel เวอร์ชันเดิม 100%)
+                    กด <strong>"📤 ส่งออกไฟล์ต้นแบบ"</strong> เพื่อรับไฟล์ <code class="text-amber-300">.xlsx</code> (รองรับทั้ง <code>ActFee</code>, <code>RegFee</code>, <code>RegFee_Corp</code>, <code>*</code> Beginning, <code>FreeAct</code>, <code>KickBack</code> และไฟล์เดิม 100%)
                   </p>
                 </div>
 
@@ -3482,7 +3568,7 @@
                 </div>
               </div>
 
-              <!-- AI Vision Upload (บีบอัดภาพอัตโนมัติก่อนส่ง + โชว์สาเหตุ Error จริง) -->
+              <!-- AI Vision Upload -->
               <div class="p-4 bg-blue-50/60 border border-blue-200/80 rounded-2xl">
                 <label class="block text-xs font-bold text-blue-900 mb-1.5">📸 แนบภาพถ่ายตารางดอกเบี้ยเพื่อให้ AI Vision วิเคราะห์อัตโนมัติ <span class="font-normal text-blue-700">(แนะนำครอปเฉพาะ 1 ตาราง/รุ่น จะอ่านแม่นและเร็วที่สุด)</span></label>
                 <input type="file" id="rateImageFile" accept="image/*,application/pdf" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
@@ -3651,11 +3737,11 @@
                 </button>
               </div>
 
-              <!-- รายการแคมเปญไฟแนนซ์แบบโฟลเดอร์ 2 ชั้น (+ ปุ่มคัดลอกแคมเปญ) -->
+              <!-- รายการแคมเปญไฟแนนซ์แบบโฟลเดอร์ 2 ชั้น (+ ปุ่มขยายเวลาทั้งกลุ่ม +1 เดือน เมื่อมีแคมเปญหมดอายุ) -->
               <div class="pt-5 border-t border-slate-100 space-y-3">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <h4 class="font-bold text-slate-700 text-xs">📋 รายการแคมเปญไฟแนนซ์ของแบรนด์ ${brandObj.name} (${brandCampaignsIndexed.length} แคมเปญ • จัดกลุ่มโฟลเดอร์ 2 ชั้น)</h4>
-                  <span class="text-[11px] text-slate-400">คลิกที่โฟลเดอร์ไฟแนนซ์ → เลือกโฟลเดอร์แคมเปญย่อย → คัดลอก / แก้ไข / ลบ</span>
+                  <span class="text-[11px] text-slate-400">คลิกที่โฟลเดอร์ไฟแนนซ์ → เลือกโฟลเดอร์แคมเปญย่อย → ขยายเวลาทั้งกลุ่ม / คัดลอก / แก้ไข / ลบ</span>
                 </div>
 
                 ${Object.keys(financeFoldersMap).length === 0 ? `
@@ -3673,13 +3759,14 @@
                               <span>ไฟแนนซ์: ${finGroup.displayName}</span>
                               <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[11px] font-bold">${subList.length} กลุ่มแคมเปญ</span>
                               <span class="px-2 py-0.5 bg-slate-200/80 text-slate-700 rounded-full text-[11px] font-bold">${finGroup.totalCount} รายการ</span>
+                              ${finGroup.expiredCount > 0 ? `<span class="px-2 py-0.5 bg-orange-100 text-orange-800 border border-orange-300 rounded-full text-[10.5px] font-extrabold">⚠️ หมดอายุ ${finGroup.expiredCount}</span>` : ''}
                             </div>
                             <div class="text-[11px] text-slate-500 mt-0.5 truncate max-w-xs sm:max-w-xl">
                               แคมเปญ: ${subList.map(s => `${s.displayName} (${s.items.length})`).join(' • ')}
                             </div>
                           </div>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                           <button type="button" onclick="event.stopPropagation();quickFillFinanceCampaignForm('${finGroup.finKey}', '')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm">+ เพิ่มแคมเปญ</button>
                           <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">${isFinOpen ? '▲' : '▼'}</span>
                         </div>
@@ -3690,21 +3777,25 @@
                           const subFolderStateKey = `${finGroup.finKey}||${sub.campKey}`;
                           const isSubOpen = !!state.expandedCampaignSubFolders[subFolderStateKey];
                           return `
-                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
-                              <div onclick="toggleCampaignSubFolder('${finGroup.finKey}', '${sub.campKey}')" class="flex items-center justify-between p-3 bg-white hover:bg-amber-50/50 cursor-pointer select-none transition-colors">
-                                <div class="flex items-center gap-2.5">
-                                  <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">📂</span>
-                                  <div>
-                                    <div class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
+                            <div class="border ${sub.expiredCount > 0 ? 'border-orange-300' : 'border-slate-200'} rounded-xl overflow-hidden bg-white shadow-xs">
+                              <div onclick="toggleCampaignSubFolder('${finGroup.finKey}', '${sub.campKey}')" class="flex flex-wrap items-center justify-between gap-2 p-3 bg-white hover:bg-amber-50/50 cursor-pointer select-none transition-colors">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                  <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">📂</span>
+                                  <div class="min-w-0">
+                                    <div class="font-extrabold text-slate-800 text-xs sm:text-sm flex flex-wrap items-center gap-1.5">
                                       <span>แคมเปญ: ${sub.displayName}</span>
                                       <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-[10.5px] font-bold">${sub.items.length} รุ่นรถ</span>
+                                      ${sub.expiredCount > 0 ? `<span class="px-2 py-0.5 bg-orange-100 text-orange-800 border border-orange-300 rounded-full text-[10px] font-extrabold">⚠️ หมดอายุ ${sub.expiredCount}</span>` : ''}
                                     </div>
                                     <div class="text-[11px] text-slate-400 truncate max-w-xs sm:max-w-lg">
                                       รุ่น: ${sub.items.map(it => formatEPower(it.cp.carModel || 'ทั่วไป') + (it.cp.carGrade ? ` (${formatEPower(it.cp.carGrade)})` : '')).join(', ')}
                                     </div>
                                   </div>
                                 </div>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                  ${sub.expiredCount > 0 ? `
+                                    <button type="button" onclick="event.stopPropagation();extendCampaignGroupExpiryByOneMonth('${finGroup.finKey}', '${sub.campKey}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10.5px] font-extrabold shadow-xs transition-colors" title="ขยายวันหมดอายุแคมเปญที่หมดอายุทั้งหมดในกลุ่มนี้เพิ่ม 1 เดือน">🔄 ขยายทั้งกลุ่ม +1 เดือน</button>
+                                  ` : ''}
                                   <button type="button" onclick="event.stopPropagation();quickFillFinanceCampaignForm('${finGroup.finKey}', '${sub.campKey}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10.5px] font-bold">+ เพิ่มรุ่นในแคมเปญนี้</button>
                                   <span class="w-6 h-6 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-600">${isSubOpen ? '▲' : '▼'}</span>
                                 </div>
@@ -3725,7 +3816,7 @@
                                           ${cp.freeInsurance ? `<span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px]">✓ ประกัน</span>` : ''}
                                           ${cp.freeAct ? `<span class="px-1.5 py-0.5 bg-teal-100 text-teal-800 rounded font-bold text-[10px]">✓ พรบ.</span>` : ''}
                                           ${num(cp.kickBack) > 0 ? `<span class="px-1.5 py-0.5 bg-amber-100 text-amber-900 rounded font-bold text-[10px]">KB +${fmt(cp.kickBack)}</span>` : ''}
-                                          ${isExp ? `<span class="px-1.5 py-0.5 bg-orange-500 text-white rounded font-bold text-[10px]">หมดอายุ</span>` : ''}
+                                          ${isExp ? `<span class="px-1.5 py-0.5 bg-orange-500 text-white rounded font-bold text-[10px]">หมดอายุ ${cp.expireDate}</span>` : (cp.expireDate ? `<span class="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded font-semibold text-[10px]">ถึง ${cp.expireDate}</span>` : '')}
                                         </div>
                                         <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
                                           <span class="text-emerald-600 font-semibold">${termRangeLabel}</span>
@@ -3742,6 +3833,7 @@
                                         </div>
                                       </div>
                                       <div class="flex flex-col sm:flex-row gap-1 shrink-0">
+                                        ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${idx})" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold" title="ขยายเวลาแคมเปญนี้ +1 เดือน">+1ด.</button>` : ''}
                                         <button type="button" onclick="duplicateCampaign(${idx})" class="px-2 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 rounded-lg font-bold" title="คัดลอกแคมเปญนี้ไปสร้างให้รุ่นอื่น">📄</button>
                                         <button type="button" onclick="editCampaign(${idx})" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold">แก้ไข</button>
                                         <button type="button" onclick="deleteCampaign(${idx})" class="px-2.5 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-bold">ลบ</button>
@@ -3760,7 +3852,7 @@
               </div>
             </div>
 
-            <!-- 3. จัดการรุ่นรถและสีตัวถัง (MG 3 รูปแบบ + ค่าประกัน 3 ช่อง + ค่า พ.ร.บ. รายรุ่นรถ) -->
+            <!-- 3. จัดการรุ่นรถและสีตัวถัง (MG 3 รูปแบบ + ค่าประกัน 3 ช่อง + ค่า พ.ร.บ. + ค่าจดทะเบียน บุคคล/นิติบุคคล) -->
             <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4" id="carFormSection">
               <div class="flex flex-wrap justify-between items-center gap-2">
                 <h3 class="font-bold text-slate-800 text-base">🚗 จัดการรุ่นรถและสีตัวถัง (${brandObj.name})</h3>
@@ -3841,23 +3933,27 @@
                     </div>
                   </div>
 
-                  <!-- ค่า พ.ร.บ. รายรุ่นรถ + ค่าจดทะเบียน + ปุ่มบันทึก -->
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                    <div class="sm:col-span-5">
+                  <!-- ค่า พ.ร.บ. รายรุ่นรถ + ค่าจดทะเบียน บุคคล & นิติบุคคล + ปุ่มบันทึก -->
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                    <div class="lg:col-span-5">
                       <label class="block text-xs font-bold text-teal-700 mb-1">ค่า พ.ร.บ. ประจำรุ่นรถ (บาท)</label>
-                      <div class="flex items-center gap-1.5">
-                        <input type="number" id="newCarActFee" value="${editingCar ? (editingCar.actFee ?? 646) : 646}" placeholder="646" class="w-28 bg-teal-50/40 border-2 border-teal-200 focus:border-teal-500 focus:bg-white rounded-xl p-3 text-sm font-extrabold text-teal-900 outline-none">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <input type="number" id="newCarActFee" value="${editingCar ? (editingCar.actFee ?? 646) : 646}" placeholder="646" class="w-24 bg-teal-50/40 border-2 border-teal-200 focus:border-teal-500 focus:bg-white rounded-xl p-2.5 text-sm font-extrabold text-teal-900 outline-none">
                         <button type="button" onclick="document.getElementById('newCarActFee').value=646" class="px-2 py-2 bg-slate-100 hover:bg-teal-100 text-slate-700 rounded-lg text-[10.5px] font-bold">646 เก๋ง/4D</button>
                         <button type="button" onclick="document.getElementById('newCarActFee').value=968" class="px-2 py-2 bg-slate-100 hover:bg-teal-100 text-slate-700 rounded-lg text-[10.5px] font-bold">968 กระบะ2D</button>
                         <button type="button" onclick="document.getElementById('newCarActFee').value=1183" class="px-2 py-2 bg-slate-100 hover:bg-teal-100 text-slate-700 rounded-lg text-[10.5px] font-bold">1,183 ตู้</button>
                       </div>
                     </div>
-                    <div class="sm:col-span-3">
-                      <label class="block text-xs font-bold text-slate-600 mb-1">ค่าจดทะเบียน (บาท)</label>
-                      <input type="number" id="newCarRegFee" value="${editingCar ? (editingCar.regFee ?? 3500) : 3500}" placeholder="เช่น 3500" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-slate-800 outline-none">
+                    <div class="lg:col-span-2">
+                      <label class="block text-xs font-bold text-slate-700 mb-1">ค่าจดทะเบียน บุคคล (฿)</label>
+                      <input type="number" id="newCarRegFee" value="${editingCar ? (editingCar.regFee ?? 3500) : 3500}" placeholder="เช่น 3500" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl p-2.5 text-sm font-bold text-slate-800 outline-none">
                     </div>
-                    <div class="sm:col-span-4">
-                      <button type="submit" class="w-full py-3.5 px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md transition-all">
+                    <div class="lg:col-span-2">
+                      <label class="block text-xs font-bold text-indigo-700 mb-1">ค่าจดทะเบียน นิติบุคคล (฿)</label>
+                      <input type="number" id="newCarRegFeeCorp" value="${editingCar ? (editingCar.regFeeCorp ?? editingCar.regFee ?? 3500) : 3500}" placeholder="เช่น 5500" class="w-full bg-indigo-50/40 border border-indigo-300 focus:border-indigo-500 focus:bg-white rounded-xl p-2.5 text-sm font-bold text-indigo-900 outline-none">
+                    </div>
+                    <div class="lg:col-span-3">
+                      <button type="submit" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md transition-all">
                         ${editingCar ? '💾 บันทึกการแก้ไขรุ่นรถ' : '💾 เพิ่มรุ่นรถลงในระบบ'}
                       </button>
                     </div>
@@ -3918,7 +4014,7 @@
                                   <div>MG ปกติ: <strong class="text-emerald-700">${fmt(car.mgNormal ?? 0)} ฿</strong> | ประกัน: <strong class="text-emerald-800">${fmt(car.insuranceNormal ?? car.insurance ?? 18900)} ฿</strong></div>
                                   <div>MG พิเศษ: <strong class="text-sky-700">${fmt(car.mgSpecial ?? 0)} ฿</strong> | ประกัน: <strong class="text-sky-800">${fmt(car.insuranceSpecial ?? 0)} ฿</strong></div>
                                   <div>MG other: <strong class="text-amber-700">${fmt(car.mgOther ?? 0)} ฿</strong> | ประกัน: <strong class="text-amber-800">${fmt(car.insuranceOther ?? car.insurance ?? 18900)} ฿</strong></div>
-                                  <div class="text-slate-500">พ.ร.บ.: <strong class="text-teal-700">${fmt(car.actFee ?? 646)} ฿</strong> | ทะเบียน: <strong class="text-slate-800">${fmt(car.regFee ?? 3500)} ฿</strong></div>
+                                  <div class="text-slate-500">พ.ร.บ.: <strong class="text-teal-700">${fmt(car.actFee ?? 646)} ฿</strong> | ทะเบียนบุคคล: <strong class="text-slate-800">${fmt(car.regFee ?? 3500)} ฿</strong> | นิติบุคคล: <strong class="text-indigo-700">${fmt(car.regFeeCorp ?? car.regFee ?? 3500)} ฿</strong></div>
                                 </td>
                                 <td class="p-3 text-slate-600">
                                   ${(car.colors || []).map(c => `<span class="inline-block bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md mr-1 mb-1 text-[11px]">${c.name} (+${fmt(c.price)}฿)</span>`).join('')}
@@ -4054,8 +4150,8 @@
         </div>
       `;
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 3 — พิมพ์ "ต่อชุดที่ 4" เพื่อรับโค้ดชุดถัดไป] ====================
-// ==================== CORE LOGIC, RESET BUTTON, MG, 3-INSURANCE, ACT & KICK BACK ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 3 — พิมพ์ "ต่อชุดที่ 4" เพื่อรับชุดที่ 4 และ 5] ====================
+// ==================== CORE LOGIC, RESET BUTTON, MG, 3-INSURANCE, ACT, REG (บุคคล/นิติบุคคล) & KICK BACK ====================
 
     function resetCurrentCalculation() {
       state.loadedQuotationId = null;
@@ -4081,6 +4177,15 @@
       render();
     }
 
+    function getAutoRegFeeForType(regType = 'individual') {
+      const car = state.selectedCarId ? state.cars.find(c => c.id == state.selectedCarId) : null;
+      const indFee = car ? num(car.regFee ?? 3500) : 3500;
+      if (regType === 'corporate') {
+        return car ? num(car.regFeeCorp ?? car.regFee ?? 3500) : indFee;
+      }
+      return indFee;
+    }
+
     function getAccessoriesForCurrentModel() {
       const targetModelKey = getModelFolderKey(state.selectedModel);
       const brandAcc = state.accessoriesList.filter(a => a.brand === state.selectedBrand);
@@ -4092,10 +4197,12 @@
     function getActiveCampaignForMargin() {
       if (state.step === 'cash') return null;
       if (state.step === 'balloon') {
+        if (state.balloonPlan.isManualRate) return null;
         return state.balloonPlan.campaignIdx >= 0 ? state.campaigns[state.balloonPlan.campaignIdx] : null;
       }
       const plan = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
-      return plan && plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+      if (!plan || plan.isManualRate) return null;
+      return plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
     }
 
     function getAutoMgAndInsuranceForCurrentModeAndPlan() {
@@ -4157,10 +4264,17 @@
         state.margin.mgManual = false;
         state.margin.insManual = false;
         state.margin.actManual = false;
+        state.margin.regManual = false;
         state.margin.uioManual = false;
       }
-      if (car) {
-        state.margin.regAmt = num(car.regFee ?? 3500);
+
+      const currentRegType = state.margin.regType || state.deliveryFees.customerType || 'individual';
+      state.margin.regType = currentRegType;
+      state.deliveryFees.customerType = currentRegType;
+
+      if (car && (resetManual || !state.margin.regManual)) {
+        state.margin.regAmt = getAutoRegFeeForType(currentRegType);
+        state.margin.regManual = false;
       }
 
       const autoInfo = getAutoMgAndInsuranceForCurrentModeAndPlan();
@@ -4202,6 +4316,7 @@
 
       const matchedStd = stdPool[0] || null;
       state.plans.forEach(p => {
+        p.isManualRate = false;
         if (matchedStd) {
           const cp = matchedStd.cp;
           p.campaignIdx = matchedStd.index;
@@ -4219,6 +4334,7 @@
       });
 
       const matchedEasy = easyPool[0] || null;
+      state.balloonPlan.isManualRate = false;
       if (matchedEasy) {
         const bCp = matchedEasy.cp;
         state.balloonPlan.campaignIdx = matchedEasy.index;
@@ -4344,7 +4460,6 @@
         const firstColor = (car.colors && car.colors[0]) ? car.colors[0] : { name: 'สีมาตรฐาน', price: 0 };
         state.selectedColorText = `${firstColor.name} (+${fmt(firstColor.price)} ฿)`;
       }
-      // จับคู่แคมเปญใหม่ให้ตรงกับเกรดที่เลือก (เช่น Exclusive แยกเกรด หรือ ยกเว้นรุ่น V)
       matchCampaignsForCurrentModel();
       ensureValidTermsForPlans();
       syncCurrentCarDefaultsToMargin(true);
@@ -4389,6 +4504,83 @@
       return Math.max(priceNoAcc + accessories, 0);
     }
 
+    // ==================== EXTEND CAMPAIGN EXPIRY (+1 MONTH — ทุกระดับ 1–3) ====================
+
+    async function extendCampaignExpiryByOneMonth(campIdx) {
+      const idx = parseInt(campIdx, 10);
+      const cp = !isNaN(idx) && idx >= 0 ? state.campaigns[idx] : null;
+      if (!cp) return;
+
+      const oldDate = cp.expireDate || '-';
+      const newDate = addOneMonthToDateStr(cp.expireDate);
+      const campTitle = `${cp.campaignName || 'แคมเปญ'}${cp.carModel ? ' (' + formatEPower(cp.carModel) + (cp.carGrade ? ' · ' + formatEPower(cp.carGrade) : '') + ')' : ''}`;
+
+      if (!confirm(`ต้องการขยายวันหมดอายุแคมเปญ "${campTitle}"\nจากวันที่ ${oldDate} → ${newDate} (+1 เดือน) ใช่หรือไม่?`)) {
+        return;
+      }
+
+      cp.expireDate = newDate;
+      saveToStorage(false);
+
+      if (state.auth.token) {
+        try {
+          await apiFetch('/api/campaigns', {
+            method: 'POST',
+            body: JSON.stringify({ showroomId: state.auth.activeShowroomId, ...cp })
+          });
+        } catch (e) {
+          console.warn('Cloud sync warning on extendCampaignExpiryByOneMonth:', e);
+        }
+      }
+
+      render();
+      alert(`✅ ขยายเวลาแคมเปญ "${campTitle}" ถึงวันที่ ${newDate} เรียบร้อยแล้ว!`);
+    }
+
+    async function extendCampaignGroupExpiryByOneMonth(finKey, campKey) {
+      const brandCamps = getCampaignsForCurrentBrand();
+      const expiredTargets = brandCamps
+        .filter(({ cp }) =>
+          getFinanceFolderKey(cp.finance) === finKey &&
+          getCampaignSubFolderKey(cp.campaignName || cp.name) === campKey &&
+          isCampaignExpired(cp)
+        )
+        .map(({ cp }) => cp);
+
+      if (expiredTargets.length === 0) {
+        alert('ไม่มีแคมเปญที่หมดอายุในกลุ่มนี้');
+        return;
+      }
+
+      const sampleFin = expiredTargets[0].finance || '';
+      const sampleName = expiredTargets[0].campaignName || '';
+      const sampleNewDate = addOneMonthToDateStr(expiredTargets[0].expireDate);
+
+      if (!confirm(`ต้องการขยายวันหมดอายุแคมเปญที่หมดอายุทั้งหมดในกลุ่ม "${sampleFin} · ${sampleName}" จำนวน ${expiredTargets.length} รายการ ออกไปอีก 1 เดือน (เช่น ถึงวันที่ ${sampleNewDate}) ใช่หรือไม่?`)) {
+        return;
+      }
+
+      expiredTargets.forEach(cp => {
+        cp.expireDate = addOneMonthToDateStr(cp.expireDate);
+      });
+
+      saveToStorage(false);
+
+      if (state.auth.token) {
+        try {
+          await apiFetch('/api/campaigns/bulk', {
+            method: 'POST',
+            body: JSON.stringify({ showroomId: state.auth.activeShowroomId, items: expiredTargets })
+          });
+        } catch (e) {
+          console.warn('Cloud sync warning on extendCampaignGroupExpiryByOneMonth:', e);
+        }
+      }
+
+      render();
+      alert(`✅ ขยายวันหมดอายุทั้งกลุ่ม "${sampleName}" จำนวน ${expiredTargets.length} รายการ เพิ่มอีก 1 เดือนเรียบร้อยแล้ว!`);
+    }
+
     // ==================== STRICT TABLE-DRIVEN VALIDATION, AUTO-BEGINNING (*) & APPROVAL WARNINGS ====================
 
     function getMatchedDownTierForPlan(plan, cp) {
@@ -4411,9 +4603,13 @@
     }
 
     function getAllowedCommInfoForPlan(plan) {
+      if (plan && plan.isManualRate) {
+        const opts = [...new Set([...MANUAL_COMM_OPTIONS, Number(plan.commPct ?? 8)])].sort((a, b) => a - b);
+        return { allowed: opts, hasProgram: true, tier: 25 };
+      }
       const cp = plan && plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
       if (!cp) {
-        return { allowed: [...DEFAULT_COMM_OPTIONS], hasProgram: true, tier: 25 };
+        return { allowed: [...MANUAL_COMM_OPTIONS], hasProgram: true, tier: 25 };
       }
 
       const tier = getMatchedDownTierForPlan(plan, cp);
@@ -4440,7 +4636,7 @@
     }
 
     function enforceAllowedCommForPlan(plan) {
-      if (!plan) return false;
+      if (!plan || plan.isManualRate) return false;
       const info = getAllowedCommInfoForPlan(plan);
       if (info.allowed.length === 0) return false;
 
@@ -4452,8 +4648,9 @@
       return false;
     }
 
-    // อ่านเรทและสถานะ * (Auto-Beginning) ตรงพิกัด [ขั้นดาวน์ × จำนวนงวด] (Strict — ห้ามยืมงวดอื่น)
+    // อ่านเรทและสถานะ * (Auto-Beginning) ตรงพิกัด [ขั้นดาวน์ × จำนวนงวด]
     function getTableRateInfoForPlan(plan) {
+      if (plan && plan.isManualRate) return { rate: null, isAutoBeginning: false };
       const cp = plan && plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
       if (!cp) return { rate: 2.79, isAutoBeginning: false };
       const matchedTier = getMatchedDownTierForPlan(plan, cp);
@@ -4478,9 +4675,8 @@
       return getTableRateInfoForPlan(plan).rate;
     }
 
-    // ติ๊ก Beginning อัตโนมัติเมื่อเข้าช่องที่มี * (แต่ให้ผู้ใช้เอาติ๊กออกเองได้ และคืนค่าเมื่อย้ายออก)
     function syncAutoBeginningForPlan(plan) {
-      if (!plan) return;
+      if (!plan || plan.isManualRate) return;
       const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
       const tier = getMatchedDownTierForPlan(plan, cp);
       const cellKey = `${plan.campaignIdx}|${tier}|${plan.term}`;
@@ -4498,6 +4694,7 @@
     }
 
     function getCommRateAdjustment(plan) {
+      if (!plan || plan.isManualRate) return 0;
       const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
       if (!cp || cp.isEasyPay) return 0;
 
@@ -4519,6 +4716,7 @@
     }
 
     function getAutoRateForPlan(plan) {
+      if (!plan || plan.isManualRate) return null;
       const cellInfo = getTableRateInfoForPlan(plan);
       if (cellInfo.rate === null) return null;
       const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
@@ -4528,21 +4726,23 @@
     }
 
     function getBeginningAdjustmentForPlan(plan) {
-      const cp = plan && plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+      if (!plan) return 0;
+      const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
       if (cp && cp.isEasyPay) return 0;
       const begDisc = cp ? num(cp.beginningDiscount ?? 0.10) : 0.10;
       const cellInfo = getTableRateInfoForPlan(plan);
 
-      // ช่องที่มี * (เช่น 1.69*): ติ๊ก Beginning = ใช้ตรงตาราง (0), เอาติ๊กออก = บวกกลับ (+0.10% เป็น 1.79%)
-      if (cellInfo.isAutoBeginning && plan.customRate === '') {
+      if (!plan.isManualRate && cellInfo.isAutoBeginning && plan.customRate === '') {
         return plan.isBeginning ? 0 : begDisc;
       }
-      // ช่องปกติ Ending: ติ๊ก Beginning = หักออก (-0.10%), ไม่ติ๊ก = ใช้ตรงตาราง (0)
       return plan.isBeginning ? -begDisc : 0;
     }
 
     function getBaseRateBeforeBeginning(plan) {
-      if (plan.customRate !== '') return num(plan.customRate);
+      if (plan.customRate !== '' && plan.customRate !== null && plan.customRate !== undefined) {
+        return num(plan.customRate);
+      }
+      if (plan.isManualRate) return null;
       return getAutoRateForPlan(plan);
     }
 
@@ -4550,7 +4750,7 @@
       const base = getBaseRateBeforeBeginning(plan);
       if (base === null) return null;
       const begAdj = getBeginningAdjustmentForPlan(plan);
-      const specDisc = (plan.customRate === '' && plan.isSpecialDisc) ? num(plan.specialDiscPct || 0) : 0;
+      const specDisc = (!plan.isManualRate && plan.customRate === '' && plan.isSpecialDisc) ? num(plan.specialDiscPct || 0) : 0;
       const eff = Math.max(base + begAdj - specDisc, 0);
       return Number(eff.toFixed(4));
     }
@@ -4566,7 +4766,6 @@
         msgs.push(`${prefix} ยอดจัดต้องไม่ต่ำกว่า ${fmt(cp.minLoanAmount)} ฿`);
       }
 
-      // ข้ามการเช็กดอกเบี้ยรับขั้นต่ำ หากเรทหน้าตารางเป็น 0% หรือเป็นแคมเปญ MG พิเศษ (มีค่ายรถซับดอกเบี้ยเบื้องหลัง)
       const isZeroOrFactorySub = (tableRate !== null && tableRate <= 0) || cp.mgType === 'special';
       if (num(cp.minInterestAmount) > 0 && !isZeroOrFactorySub && financeReceivedInterest < num(cp.minInterestAmount)) {
         msgs.push(`ดอกเบี้ยรับรวมซับ (${fmt(Math.round(financeReceivedInterest))} ฿) ต่ำกว่าเกณฑ์ขั้นต่ำ ${fmt(cp.minInterestAmount)} ฿`);
@@ -4600,7 +4799,7 @@
           subsidyAmt: 0,
           commAmt: 0,
           commPct: plan.commPct ?? 8,
-          commYears: getDefaultCommYearsForTerm(n, plan.campaignIdx),
+          commYears: getDefaultCommYearsForTerm(n, plan.isManualRate ? -1 : plan.campaignIdx),
           beginningInstallment: 0,
           driveOffTotal: down,
           hasProgram: false
@@ -4625,8 +4824,8 @@
       }
 
       const commPctVal = (plan.commPct !== undefined ? num(plan.commPct) : 8) / 100;
-      const maxCapYears = getMaxCommYearsForCampaign(plan.campaignIdx);
-      const rawCommYears = plan.commYears !== undefined ? num(plan.commYears) : getDefaultCommYearsForTerm(n, plan.campaignIdx);
+      const maxCapYears = getMaxCommYearsForCampaign(plan.isManualRate ? -1 : plan.campaignIdx);
+      const rawCommYears = plan.commYears !== undefined ? num(plan.commYears) : getDefaultCommYearsForTerm(n, plan.isManualRate ? -1 : plan.campaignIdx);
       const commYearsVal = Math.min(Math.max(rawCommYears, 1), maxCapYears);
       const rateForComm = plan.isSubsidy ? rsDec : rDec;
       const commAmt = finance > 0 && commPctVal > 0
@@ -4782,14 +4981,15 @@
 
       const lblReg = document.getElementById('resLblReg');
       const valReg = document.getElementById('resValReg');
+      const regTypeTag = (mg.regType || state.deliveryFees.customerType) === 'corporate' ? 'นิติบุคคล' : 'บุคคล';
       if (lblReg && valReg) {
         if (mg.chkReg) {
-          lblReg.innerHTML = `ทะเบียน <span class="text-[10px] text-emerald-400 font-normal">(แถมฟรี)</span>`;
+          lblReg.innerHTML = `ทะเบียน (${regTypeTag}) <span class="text-[10px] text-emerald-400 font-normal">(แถมฟรี)</span>`;
           valReg.innerHTML = mg.regAmt > 0
             ? `<span class="text-slate-500 line-through mr-1 text-[11px]">${fmt(mg.regAmt)}</span><span class="text-emerald-400">0 ฿</span>`
             : `<span class="text-emerald-400">0 ฿</span>`;
         } else {
-          lblReg.innerHTML = `ทะเบียน <span class="text-[10px] text-amber-300 font-semibold">(เก็บลูกค้า)</span>`;
+          lblReg.innerHTML = `ทะเบียน (${regTypeTag}) <span class="text-[10px] text-amber-300 font-semibold">(เก็บลูกค้า)</span>`;
           valReg.innerHTML = `<span class="text-white font-extrabold">+${fmt(mg.regAmt)} ฿</span>`;
         }
       }
@@ -4850,6 +5050,10 @@
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
       plan.customFinanceText = financeName;
+      if (plan.isManualRate) {
+        render();
+        return;
+      }
       const filtered = getFilteredCampaignsForPlan(financeName, 'standard');
       if (filtered.length > 0) {
         const chosenIdx = filtered[0].index;
@@ -4879,35 +5083,70 @@
 
     function updatePlanCampaign(planId, campIdx) {
       const plan = state.plans.find(p => p.id === planId);
-      if (plan) {
-        const idx = parseInt(campIdx, 10);
-        const cp = idx >= 0 ? state.campaigns[idx] : null;
-        plan.campaignIdx = cp ? idx : -1;
-        plan.customFinanceText = '';
-        plan.customCampaignText = '';
-        plan.customRate = '';
-        plan.useSpecialDown = false;
-        plan.lastAutoBegKey = '';
-        plan.commPct = cp ? (cp.comPct ?? 8) : 8;
-        const validMonths = getAvailableMonthsForCampaign(plan.campaignIdx);
-        if (!validMonths.includes(Number(plan.term))) {
-          plan.term = validMonths[0] || 48;
+      if (!plan) return;
+
+      // โหมด "-- กรอกดอกเบี้ยเอง --": ล้างชื่อแคมเปญเดิม & ข้อความหมดอายุ แต่คงสิทธิ์/ตัวเลขค่าประกันและ พ.ร.บ. ไว้ตามเดิม
+      if (String(campIdx) === MANUAL_CAMPAIGN_VALUE) {
+        const prevCp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+        const prevRate = getEffectiveRateAfterBeginning(plan);
+        if (!plan.customFinanceText && prevCp && prevCp.finance) {
+          plan.customFinanceText = prevCp.finance;
         }
-        plan.commYears = getDefaultCommYearsForTerm(plan.term, plan.campaignIdx);
-        enforceAllowedCommForPlan(plan);
-        syncAutoBeginningForPlan(plan);
-        syncCurrentCarDefaultsToMargin(true);
+        plan.isManualRate = true;
+        plan.campaignIdx = -1;
+        plan.customCampaignText = '';
+        plan.useSpecialDown = false;
+        plan.autoBeginningTriggered = false;
+        plan.lastAutoBegKey = '';
+        if (plan.customRate === '' && prevRate !== null) {
+          plan.customRate = plan.isBeginning ? Number((prevRate + 0.10).toFixed(4)) : prevRate;
+        }
+        // ล็อกสิทธิ์ประกัน/พ.ร.บ. และ MG ที่แสดงอยู่เดิมไว้ไม่ให้ถูกล้างเมื่อสลับมาโหมดกรอกดอกเบี้ยเอง
+        state.margin.insManual = true;
+        state.margin.actManual = true;
+        state.margin.mgManual = true;
+
         render();
+        setTimeout(() => {
+          const rEl = document.getElementById(`plan-${planId}-rateInput`);
+          if (rEl) {
+            rEl.focus();
+            rEl.select();
+          }
+        }, 40);
+        return;
       }
+
+      const idx = parseInt(campIdx, 10);
+      const cp = idx >= 0 ? state.campaigns[idx] : null;
+      plan.isManualRate = false;
+      plan.campaignIdx = cp ? idx : -1;
+      plan.customFinanceText = '';
+      plan.customCampaignText = '';
+      plan.customRate = '';
+      plan.useSpecialDown = false;
+      plan.lastAutoBegKey = '';
+      plan.commPct = cp ? (cp.comPct ?? 8) : 8;
+      const validMonths = getAvailableMonthsForCampaign(plan.campaignIdx);
+      if (!validMonths.includes(Number(plan.term))) {
+        plan.term = validMonths[0] || 48;
+      }
+      plan.commYears = getDefaultCommYearsForTerm(plan.term, plan.campaignIdx);
+      enforceAllowedCommForPlan(plan);
+      syncAutoBeginningForPlan(plan);
+      syncCurrentCarDefaultsToMargin(true);
+      render();
     }
 
     function updatePlanTerm(planId, termVal) {
       const plan = state.plans.find(p => p.id === planId);
       if (plan) {
         plan.term = parseInt(termVal, 10) || 48;
-        plan.commYears = getDefaultCommYearsForTerm(plan.term, plan.campaignIdx);
-        plan.customRate = '';
-        syncAutoBeginningForPlan(plan);
+        plan.commYears = getDefaultCommYearsForTerm(plan.term, plan.isManualRate ? -1 : plan.campaignIdx);
+        if (!plan.isManualRate) {
+          plan.customRate = '';
+          syncAutoBeginningForPlan(plan);
+        }
         render();
       }
     }
@@ -4918,8 +5157,8 @@
         const parsed = parseInt(termVal, 10);
         if (!isNaN(parsed) && parsed > 0) {
           plan.term = parsed;
-          plan.commYears = getDefaultCommYearsForTerm(parsed, plan.campaignIdx);
-          syncAutoBeginningForPlan(plan);
+          plan.commYears = getDefaultCommYearsForTerm(parsed, plan.isManualRate ? -1 : plan.campaignIdx);
+          if (!plan.isManualRate) syncAutoBeginningForPlan(plan);
           const yearHint = document.getElementById(`plan-${planId}-yearHint`);
           if (yearHint) yearHint.innerText = `(${Number((parsed / 12).toFixed(1))} ปี)`;
           const sidebarTitle = document.getElementById(`sidebar-title-${planId}`);
@@ -4935,11 +5174,11 @@
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
       if (val === 'SPECIAL') {
-        const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+        const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
         const rawLbl = String(cp?.specialDownLabel || '0').trim();
         const net = getNetPriceWithoutDown();
         plan.useSpecialDown = hasValidSpecialDownRow(cp);
-        plan.customRate = '';
+        if (!plan.isManualRate) plan.customRate = '';
 
         if (rawLbl.includes('%') || num(rawLbl) === 0) {
           const pct = num(rawLbl);
@@ -4965,7 +5204,7 @@
       if (pctVal === '') return;
       const plan = state.plans.find(p => p.id === planId);
       if (plan) {
-        const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+        const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
         plan.downMode = 'pct';
         plan.downPct = Math.min(Math.max(num(pctVal), 0), 95);
         plan.useSpecialDown = plan.downPct < 5 && hasValidSpecialDownRow(cp);
@@ -4993,7 +5232,7 @@
         plan.downAmt = Math.min(Math.max(num(amtVal), 0), net);
         plan.downPct = net > 0 ? Number(((plan.downAmt / net) * 100).toFixed(2)) : 0;
 
-        const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+        const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
         const specialAmt = cp && cp.specialDownLabel && !String(cp.specialDownLabel).includes('%') ? num(cp.specialDownLabel) : -1;
         plan.useSpecialDown = hasValidSpecialDownRow(cp) && ((plan.downAmt === specialAmt) || (plan.downPct < 5));
         enforceAllowedCommForPlan(plan);
@@ -5014,7 +5253,7 @@
         if (String(rateVal).trim() === '') {
           plan.customRate = '';
         } else {
-          const cp = plan.campaignIdx >= 0 ? state.campaigns[plan.campaignIdx] : null;
+          const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
           const begDisc = cp ? num(cp.beginningDiscount ?? 0.10) : 0.10;
           const entered = num(rateVal);
           plan.customRate = plan.isBeginning ? Number((entered + begDisc).toFixed(4)) : entered;
@@ -5112,7 +5351,8 @@
 
       state.plans.forEach((p, idx) => {
         const m = computePlanMetrics(p, netPrice);
-        const cp = p.campaignIdx >= 0 ? state.campaigns[p.campaignIdx] : null;
+        const isManual = Boolean(p.isManualRate);
+        const cp = (!isManual && p.campaignIdx >= 0) ? state.campaigns[p.campaignIdx] : null;
         const availForRow = getAvailableMonthsForPlan(p);
         const cellInfo = getTableRateInfoForPlan(p);
         const begDisc = cp ? num(cp.beginningDiscount ?? 0.10) : 0.10;
@@ -5124,13 +5364,15 @@
         }
         const begSub = document.getElementById(`plan-${p.id}-begSub`);
         if (begSub) {
-          begSub.innerText = cellInfo.isAutoBeginning
+          begSub.innerText = (!isManual && cellInfo.isAutoBeginning)
             ? `เอาติ๊กออกเพื่อบวก +${begDisc.toFixed(2)}%`
             : 'จ่ายค่างวดแรกวันรับรถ';
         }
         const rateHint = document.getElementById(`plan-${p.id}-rateHint`);
         if (rateHint) {
-          if (m.hasProgram) {
+          if (isManual) {
+            rateHint.innerText = `(กรอกดอกเบี้ยเอง • คอม ${p.commPct ?? 8}% เลือกอิสระในหน้าคำนวณกำไร${p.isBeginning ? ` • หัก Beginning -${begDisc.toFixed(2)}%` : ''})`;
+          } else if (m.hasProgram) {
             const commDiff = getCommRateAdjustment(p);
             const parts = [`คอม ${p.commPct ?? 8}%${commDiff !== 0 ? ` [${commDiff > 0 ? '+' : ''}${commDiff.toFixed(2)}%]` : ''}`];
             if (highDownAdd !== 0) parts.push(`ดาวน์สูง +${highDownAdd.toFixed(2)}%`);
@@ -5148,16 +5390,15 @@
           }
         }
 
-        // สร้างข้อความแจ้งเตือนทั้งหมด (ไม่มีโปรแกรม + เกณฑ์อนุมัติ)
         const allWarnings = [];
-        if (cp && netPrice > 0 && !m.hasProgram) {
+        if (!isManual && cp && netPrice > 0 && !m.hasProgram) {
           if (availForRow.length === 0) {
             allWarnings.push(`ดาวน์ ${p.downPct}% ไม่มีโปรแกรมในแคมเปญนี้`);
           } else {
             const maxTerm = availForRow[availForRow.length - 1];
             allWarnings.push(`ดาวน์ ${p.downPct}% ไม่มีโปรแกรมผ่อน ${p.term} เดือนในแคมเปญนี้ (ผ่อนได้สูงสุด ${maxTerm} เดือน)`);
           }
-        } else if (cp && m.hasProgram) {
+        } else if (!isManual && cp && m.hasProgram) {
           const financeReceivedInterest = m.totalInterest + m.subsidyAmt;
           allWarnings.push(...getCampaignApprovalWarnings(cp, m.finance, netPrice, p.downPct, m.rPct, financeReceivedInterest, cellInfo.rate));
         }
@@ -5196,8 +5437,10 @@
         if (!m.hasProgram) {
           if (rateSpan) rateSpan.innerText = '-';
           if (instSpan) {
-            instSpan.innerText = 'ไม่มีโปรแกรมในเงื่อนไขนี้';
-            instSpan.className = 'text-sm font-extrabold text-rose-400 tracking-tight';
+            instSpan.innerText = isManual ? 'กรุณากรอกอัตราดอกเบี้ย' : 'ไม่มีโปรแกรมในเงื่อนไขนี้';
+            instSpan.className = isManual
+              ? 'text-sm font-bold text-slate-400 tracking-tight'
+              : 'text-sm font-extrabold text-rose-400 tracking-tight';
           }
           if (begBox) begBox.classList.add('hidden');
           if (subBox) subBox.classList.add('hidden');
@@ -5228,11 +5471,15 @@
       });
     }
 
-    // ==================== HANDLERS & FORMULA: BALLOON (รองรับ 48/60/72 เดือน + ส่วนลดพิเศษลูกค้า) ====================
+    // ==================== HANDLERS & FORMULA: BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
 
     function selectBalloonFinanceCompany(financeName) {
       const bp = state.balloonPlan;
       bp.customFinanceText = financeName;
+      if (bp.isManualRate) {
+        render();
+        return;
+      }
       const filtered = getFilteredCampaignsForPlan(financeName, 'balloon');
       if (filtered.length > 0) {
         updateBalloonCampaign(filtered[0].index);
@@ -5242,27 +5489,59 @@
     }
 
     function updateBalloonCampaign(campIdx) {
+      const bp = state.balloonPlan;
+
+      if (String(campIdx) === MANUAL_CAMPAIGN_VALUE) {
+        const prevCp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+        const prevRate = bp.customRate !== '' ? num(bp.customRate) : getAutoRateForPlan(bp);
+        if (!bp.customFinanceText && prevCp && prevCp.finance) {
+          bp.customFinanceText = prevCp.finance;
+        }
+        bp.isManualRate = true;
+        bp.campaignIdx = -1;
+        bp.customCampaignText = '';
+        bp.useSpecialDown = false;
+        if (bp.customRate === '' && prevRate !== null) {
+          bp.customRate = prevRate;
+        }
+        // คงสิทธิ์และตัวเลขประกัน/พ.ร.บ. ไว้ตามเดิมเมื่อสลับมากรอกดอกเบี้ยเอง
+        state.margin.insManual = true;
+        state.margin.actManual = true;
+        state.margin.mgManual = true;
+
+        render();
+        setTimeout(() => {
+          const rEl = document.getElementById('balloon-rateInput');
+          if (rEl) {
+            rEl.focus();
+            rEl.select();
+          }
+        }, 40);
+        return;
+      }
+
       const idx = parseInt(campIdx, 10);
       const cp = idx >= 0 ? state.campaigns[idx] : null;
-      state.balloonPlan.campaignIdx = cp ? idx : -1;
-      state.balloonPlan.term = Number(cp?.balloonTerm || 60);
-      state.balloonPlan.customFinanceText = '';
-      state.balloonPlan.customCampaignText = '';
-      state.balloonPlan.customRate = '';
-      state.balloonPlan.useSpecialDown = false;
-      state.balloonPlan.commPct = cp && cp.isEasyPay ? Number(cp.easyCommCol1 ?? cp.comPct ?? 8) : (cp ? (cp.comPct ?? 8) : 8);
+      bp.isManualRate = false;
+      bp.campaignIdx = cp ? idx : -1;
+      bp.term = Number(cp?.balloonTerm || 60);
+      bp.customFinanceText = '';
+      bp.customCampaignText = '';
+      bp.customRate = '';
+      bp.useSpecialDown = false;
+      bp.commPct = cp && cp.isEasyPay ? Number(cp.easyCommCol1 ?? cp.comPct ?? 8) : (cp ? (cp.comPct ?? 8) : 8);
       if (cp && cp.balloonPct) {
-        state.balloonPlan.balloonPct = num(cp.balloonPct) || 30;
+        bp.balloonPct = num(cp.balloonPct) || 30;
       }
-      state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, state.balloonPlan.campaignIdx);
-      enforceAllowedCommForPlan(state.balloonPlan);
+      bp.commYears = getDefaultCommYearsForTerm(bp.term, bp.campaignIdx);
+      enforceAllowedCommForPlan(bp);
       syncCurrentCarDefaultsToMargin(true);
       render();
     }
 
     function updateBalloonTerm(termVal) {
       state.balloonPlan.term = Number(termVal) || 60;
-      state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, state.balloonPlan.campaignIdx);
+      state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, state.balloonPlan.isManualRate ? -1 : state.balloonPlan.campaignIdx);
       render();
     }
 
@@ -5284,11 +5563,11 @@
     function onQuickBalloonDownSelect(val) {
       const bp = state.balloonPlan;
       if (val === 'SPECIAL') {
-        const cp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+        const cp = (!bp.isManualRate && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
         const rawLbl = String(cp?.specialDownLabel || '0').trim();
         const net = getNetPriceWithoutDown();
         bp.useSpecialDown = hasValidSpecialDownRow(cp);
-        bp.customRate = '';
+        if (!bp.isManualRate) bp.customRate = '';
 
         if (rawLbl.includes('%') || num(rawLbl) === 0) {
           const pct = num(rawLbl);
@@ -5312,7 +5591,7 @@
     function updateBalloonDownPct(pctVal) {
       if (pctVal === '') return;
       const bp = state.balloonPlan;
-      const cp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+      const cp = (!bp.isManualRate && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
       bp.downMode = 'pct';
       bp.downPct = Math.min(Math.max(num(pctVal), 0), 85);
       bp.useSpecialDown = bp.downPct < 5 && hasValidSpecialDownRow(cp);
@@ -5335,7 +5614,7 @@
       bp.downAmt = Math.min(Math.max(num(amtVal), 0), net);
       bp.downPct = net > 0 ? Number(((bp.downAmt / net) * 100).toFixed(2)) : 0;
 
-      const cp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+      const cp = (!bp.isManualRate && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
       const specialAmt = cp && cp.specialDownLabel && !String(cp.specialDownLabel).includes('%') ? num(cp.specialDownLabel) : -1;
       bp.useSpecialDown = hasValidSpecialDownRow(cp) && ((bp.downAmt === specialAmt) || (bp.downPct < 5));
       enforceAllowedCommForPlan(bp);
@@ -5359,7 +5638,8 @@
 
     function computeBalloonDetails() {
       const bp = state.balloonPlan;
-      const cp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+      const isManual = Boolean(bp.isManualRate);
+      const cp = (!isManual && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
       const n = Number(bp.term || cp?.balloonTerm || 60);
       bp.term = n;
       const priceNoAcc = getPriceWithoutAccessories();
@@ -5378,11 +5658,12 @@
 
       enforceAllowedCommForPlan(bp);
 
-      const autoRate = getAutoRateForPlan(bp);
+      const autoRate = isManual ? null : getAutoRateForPlan(bp);
       const commInfo = getAllowedCommInfoForPlan(bp);
-      const hasProgram = bp.customRate !== '' ? true : (commInfo.hasProgram && autoRate !== null);
-      const specDisc = (bp.customRate === '' && bp.isSpecialDisc) ? num(bp.specialDiscPct || 0) : 0;
-      const rPct = bp.customRate !== '' ? num(bp.customRate) : (autoRate !== null ? Number(Math.max(autoRate - specDisc, 0).toFixed(4)) : null);
+      const hasCustomTyped = String(bp.customRate ?? '').trim() !== '';
+      const hasProgram = isManual ? hasCustomTyped : (hasCustomTyped ? true : (commInfo.hasProgram && autoRate !== null));
+      const specDisc = (!isManual && !hasCustomTyped && bp.isSpecialDisc) ? num(bp.specialDiscPct || 0) : 0;
+      const rPct = hasCustomTyped ? num(bp.customRate) : (autoRate !== null ? Number(Math.max(autoRate - specDisc, 0).toFixed(4)) : null);
 
       const balloonAmt = Math.round(priceNoAcc * (num(bp.balloonPct) / 100));
       const downMain = Math.min(Math.max(num(bp.downAmt), 0), priceWithAcc);
@@ -5455,7 +5736,8 @@
     function calculateBalloon() {
       const b = computeBalloonDetails();
       const bp = state.balloonPlan;
-      const cp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
+      const isManual = Boolean(bp.isManualRate);
+      const cp = (!isManual && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
 
       const rateInput = document.getElementById('balloon-rateInput');
       if (rateInput && bp.customRate === '' && document.activeElement !== rateInput) {
@@ -5463,15 +5745,19 @@
       }
       const rateHint = document.getElementById('balloon-rateHint');
       if (rateHint) {
-        rateHint.innerText = b.hasProgram
-          ? `(คอม ${bp.commPct ?? 8}% • ดึงตรงจากคอลัมน์คอมในตาราง Easy Pay${bp.isSpecialDisc && bp.customRate === '' ? ` • ส่วนลดพิเศษ -${num(bp.specialDiscPct).toFixed(2)}%` : ''})`
-          : '(ไม่มีเรทในตาราง — เปลี่ยนเงินดาวน์ หรือพิมพ์ดอกเบี้ยเอง)';
+        if (isManual) {
+          rateHint.innerText = `(กรอกดอกเบี้ยเอง • คอม ${bp.commPct ?? 8}% เลือกอิสระในหน้าคำนวณกำไร)`;
+        } else {
+          rateHint.innerText = b.hasProgram
+            ? `(คอม ${bp.commPct ?? 8}% • ดึงตรงจากคอลัมน์คอมในตาราง Easy Pay${bp.isSpecialDisc && bp.customRate === '' ? ` • ส่วนลดพิเศษ -${num(bp.specialDiscPct).toFixed(2)}%` : ''})`
+            : '(ไม่มีเรทในตาราง — เปลี่ยนเงินดาวน์ หรือพิมพ์ดอกเบี้ยเอง)';
+        }
       }
 
       const allWarnings = [];
-      if (cp && b.priceWithAcc > 0 && !b.hasProgram) {
+      if (!isManual && cp && b.priceWithAcc > 0 && !b.hasProgram) {
         allWarnings.push(`ดาวน์ ${bp.downPct}% ไม่มีโปรแกรมในแคมเปญนี้`);
-      } else if (cp && b.hasProgram) {
+      } else if (!isManual && cp && b.hasProgram) {
         const balTableRate = getTableRateInfoForPlan(bp).rate;
         allWarnings.push(...getCampaignApprovalWarnings(cp, b.financeMain, b.priceWithAcc, bp.downPct, b.rPct, b.totalInterest, balTableRate));
       }
@@ -5523,8 +5809,10 @@
       if (!b.hasProgram) {
         if (warnBanner) warnBanner.classList.add('hidden');
         if (monthlyEl) {
-          monthlyEl.innerText = 'ไม่มีโปรแกรมในเงื่อนไขนี้';
-          monthlyEl.className = 'text-sm font-extrabold text-rose-400 tracking-tight';
+          monthlyEl.innerText = isManual ? 'กรุณากรอกอัตราดอกเบี้ย' : 'ไม่มีโปรแกรมในเงื่อนไขนี้';
+          monthlyEl.className = isManual
+            ? 'text-sm font-bold text-slate-400 tracking-tight'
+            : 'text-sm font-extrabold text-rose-400 tracking-tight';
         }
       } else if (b.isInvalid) {
         if (warnBanner) warnBanner.classList.remove('hidden');
@@ -6083,7 +6371,7 @@
       }
     }
 
-    // ==================== MARGIN & COMMISSION POPUP ENGINE (เชื่อม ActFee + FreeAct + KickBack อัตโนมัติ) ====================
+    // ==================== MARGIN & COMMISSION POPUP ENGINE (เชื่อม บุคคล/นิติบุคคล + โหมดกรอกดอกเบี้ยเอง + ActFee + KickBack) ====================
 
     function getCheckedAccessoriesTotal() {
       const modelAcc = getAccessoriesForCurrentModel();
@@ -6201,7 +6489,10 @@
       else if (state.margin.chkIns) checkedItems.push('ประกันภัยชั้น 1');
       else if (state.margin.chkAct) checkedItems.push('พ.ร.บ.');
 
-      if (state.margin.chkReg) checkedItems.push('ฟรีค่าจดทะเบียน');
+      if (state.margin.chkReg) {
+        const regLbl = (state.margin.regType || state.deliveryFees.customerType) === 'corporate' ? 'ฟรีค่าจดทะเบียน (นิติบุคคล)' : 'ฟรีค่าจดทะเบียน';
+        checkedItems.push(regLbl);
+      }
 
       modelAcc.forEach(acc => {
         const isChecked = state.margin.selectedAccMap[acc.id] !== undefined
@@ -6224,6 +6515,10 @@
       const mg = state.margin;
       const df = state.deliveryFees;
 
+      const activeRegType = mg.regType || df.customerType || 'individual';
+      mg.regType = activeRegType;
+      df.customerType = activeRegType;
+
       df.regFee = mg.regAmt;
       df.useRegFee = !mg.chkReg && mg.regAmt > 0;
 
@@ -6240,6 +6535,21 @@
         df.vat7 = mg.vatAmt;
         df.useVat7 = !mg.chkVat && mg.vatAmt > 0;
       }
+    }
+
+    function onMarginRegTypeChange(newRegType) {
+      const cleanType = newRegType === 'corporate' ? 'corporate' : 'individual';
+      state.margin.regType = cleanType;
+      state.deliveryFees.customerType = cleanType;
+      state.margin.regManual = false;
+      state.margin.regAmt = getAutoRegFeeForType(cleanType);
+
+      const regInput = document.getElementById('mgValReg');
+      if (regInput) regInput.value = fmt(state.margin.regAmt);
+
+      syncMarginToDeliveryFees();
+      updateBlackSummaryBoxDOM();
+      calculateMarginModal();
     }
 
     function onMarginMgTypeChange(newMgType) {
@@ -6269,6 +6579,13 @@
     function openMarginModal() {
       const mg = state.margin;
       const autoInfo = getAutoMgAndInsuranceForCurrentModeAndPlan();
+
+      const activeRegType = mg.regType || state.deliveryFees.customerType || 'individual';
+      mg.regType = activeRegType;
+      state.deliveryFees.customerType = activeRegType;
+      if (!mg.regManual) {
+        mg.regAmt = getAutoRegFeeForType(activeRegType);
+      }
 
       if (!mg.mgManual) mg.baseMg = autoInfo.mgValue;
       if (!mg.insManual) {
@@ -6320,6 +6637,9 @@
       const mgTypeSelectEl = document.getElementById('mgTypeSelect');
       if (mgTypeSelectEl) mgTypeSelectEl.value = autoInfo.mgType;
 
+      const mgRegTypeSel = document.getElementById('mgRegTypeSelect');
+      if (mgRegTypeSel) mgRegTypeSel.value = activeRegType;
+
       document.getElementById('mgChkIns').checked = mg.chkIns;
       document.getElementById('mgValIns').value = fmt(mg.insAmt);
       document.getElementById('mgChkAct').checked = mg.chkAct;
@@ -6354,19 +6674,22 @@
       let activePlanObj = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
       if (state.step === 'balloon') activePlanObj = state.balloonPlan;
 
-      const cp = activePlanObj.campaignIdx >= 0 ? state.campaigns[activePlanObj.campaignIdx] : null;
-      const isCustomRate = String(activePlanObj.customRate ?? '').trim() !== '';
+      const isManual = Boolean(activePlanObj.isManualRate);
+      const cp = (!isManual && activePlanObj.campaignIdx >= 0) ? state.campaigns[activePlanObj.campaignIdx] : null;
+      const isCustomRate = isManual || String(activePlanObj.customRate ?? '').trim() !== '';
       enforceAllowedCommForPlan(activePlanObj);
       const commInfo = getAllowedCommInfoForPlan(activePlanObj);
 
       let optionsToShow = commInfo.allowed;
-      if (isCustomRate && optionsToShow.length === 0) {
+      if (isManual) {
+        optionsToShow = [...new Set([...MANUAL_COMM_OPTIONS, Number(activePlanObj.commPct ?? 8)])].sort((a, b) => a - b);
+      } else if (isCustomRate && optionsToShow.length === 0) {
         if (cp && cp.isEasyPay) {
           optionsToShow = [...new Set([Number(cp.easyCommCol1 ?? 8), Number(cp.easyCommCol2 ?? 16)])].sort((a, b) => a - b);
         } else if (cp) {
           optionsToShow = parseCommStepConfig(cp.commOptionsText || cp.commOptions, cp.comPct ?? 8).options;
         } else {
-          optionsToShow = [...DEFAULT_COMM_OPTIONS];
+          optionsToShow = [...MANUAL_COMM_OPTIONS];
         }
       }
 
@@ -6383,10 +6706,10 @@
         pctSel.innerHTML = optionsToShow.map(pct => `<option value="${pct}" ${pct === curPct ? 'selected' : ''}>${pct}%</option>`).join('');
       }
 
-      const maxCapYears = getMaxCommYearsForCampaign(activePlanObj.campaignIdx);
+      const maxCapYears = getMaxCommYearsForCampaign(isManual ? -1 : activePlanObj.campaignIdx);
       const curYrs = activePlanObj.commYears !== undefined
         ? Math.min(Number(activePlanObj.commYears), maxCapYears)
-        : getDefaultCommYearsForTerm(activePlanObj.term, activePlanObj.campaignIdx);
+        : getDefaultCommYearsForTerm(activePlanObj.term, isManual ? -1 : activePlanObj.campaignIdx);
 
       const yrOptions = [];
       for (let y = 1; y <= maxCapYears; y++) yrOptions.push(y);
@@ -6404,39 +6727,43 @@
     function onMarginPlanSelect(planVal) {
       if (planVal !== 'balloon' && planVal !== 'cash') {
         state.margin.selectedPlanId = parseInt(planVal, 10) || 1;
-        state.margin.mgTypeOverride = null;
-        state.margin.mgManual = false;
-        state.margin.insManual = false;
-        state.margin.actManual = false;
-        state.margin.uioManual = false;
+        const selectedPlan = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
 
         const planSel = document.getElementById('mgPlanSelector');
         const commPlanSel = document.getElementById('mgCommPlanSelector');
         if (planSel) planSel.value = state.margin.selectedPlanId;
         if (commPlanSel) commPlanSel.value = state.margin.selectedPlanId;
 
-        const autoInfo = getAutoMgAndInsuranceForCurrentModeAndPlan();
-        state.margin.baseMg = autoInfo.mgValue;
-        state.margin.insAmt = autoInfo.insValue;
-        state.margin.actAmt = autoInfo.actValue;
-        state.margin.uioAmt = autoInfo.kickBackValue;
-        if (autoInfo.isFreeInsurance) state.margin.chkIns = true;
-        if (autoInfo.isFreeAct) state.margin.chkAct = true;
+        if (!selectedPlan.isManualRate) {
+          state.margin.mgTypeOverride = null;
+          state.margin.mgManual = false;
+          state.margin.insManual = false;
+          state.margin.actManual = false;
+          state.margin.uioManual = false;
 
-        const mgTypeSel = document.getElementById('mgTypeSelect');
-        const mgInput = document.getElementById('mgValBaseMg');
-        const insInput = document.getElementById('mgValIns');
-        const insChk = document.getElementById('mgChkIns');
-        const actInput = document.getElementById('mgValAct');
-        const actChk = document.getElementById('mgChkAct');
-        const uioInput = document.getElementById('mgValUio');
-        if (mgTypeSel) mgTypeSel.value = autoInfo.mgType;
-        if (mgInput) mgInput.value = fmt(state.margin.baseMg);
-        if (insInput) insInput.value = fmt(state.margin.insAmt);
-        if (insChk) insChk.checked = state.margin.chkIns;
-        if (actInput) actInput.value = fmt(state.margin.actAmt);
-        if (actChk) actChk.checked = state.margin.chkAct;
-        if (uioInput) uioInput.value = fmt(state.margin.uioAmt);
+          const autoInfo = getAutoMgAndInsuranceForCurrentModeAndPlan();
+          state.margin.baseMg = autoInfo.mgValue;
+          state.margin.insAmt = autoInfo.insValue;
+          state.margin.actAmt = autoInfo.actValue;
+          state.margin.uioAmt = autoInfo.kickBackValue;
+          if (autoInfo.isFreeInsurance) state.margin.chkIns = true;
+          if (autoInfo.isFreeAct) state.margin.chkAct = true;
+
+          const mgTypeSel = document.getElementById('mgTypeSelect');
+          const mgInput = document.getElementById('mgValBaseMg');
+          const insInput = document.getElementById('mgValIns');
+          const insChk = document.getElementById('mgChkIns');
+          const actInput = document.getElementById('mgValAct');
+          const actChk = document.getElementById('mgChkAct');
+          const uioInput = document.getElementById('mgValUio');
+          if (mgTypeSel) mgTypeSel.value = autoInfo.mgType;
+          if (mgInput) mgInput.value = fmt(state.margin.baseMg);
+          if (insInput) insInput.value = fmt(state.margin.insAmt);
+          if (insChk) insChk.checked = state.margin.chkIns;
+          if (actInput) actInput.value = fmt(state.margin.actAmt);
+          if (actChk) actChk.checked = state.margin.chkAct;
+          if (uioInput) uioInput.value = fmt(state.margin.uioAmt);
+        }
       }
       populateMarginCommSelects();
       syncMarginToDeliveryFees();
@@ -6450,19 +6777,23 @@
 
       if (state.step === 'calc') {
         const plan = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
-        const hasTableProg = getAllowedCommInfoForPlan(plan).hasProgram;
         plan.commPct = newPct;
-        if (hasTableProg) {
-          plan.customRate = '';
-          enforceAllowedCommForPlan(plan);
+        if (!plan.isManualRate) {
+          const hasTableProg = getAllowedCommInfoForPlan(plan).hasProgram;
+          if (hasTableProg) {
+            plan.customRate = '';
+            enforceAllowedCommForPlan(plan);
+          }
         }
         calculateAll();
       } else if (state.step === 'balloon') {
-        const hasTableProg = getAllowedCommInfoForPlan(state.balloonPlan).hasProgram;
         state.balloonPlan.commPct = newPct;
-        if (hasTableProg) {
-          state.balloonPlan.customRate = '';
-          enforceAllowedCommForPlan(state.balloonPlan);
+        if (!state.balloonPlan.isManualRate) {
+          const hasTableProg = getAllowedCommInfoForPlan(state.balloonPlan).hasProgram;
+          if (hasTableProg) {
+            state.balloonPlan.customRate = '';
+            enforceAllowedCommForPlan(state.balloonPlan);
+          }
         }
         calculateBalloon();
       }
@@ -6470,17 +6801,12 @@
     }
 
     function onMarginCommYearsChange(yrVal) {
-      const maxCap = state.step === 'balloon'
-        ? getMaxCommYearsForCampaign(state.balloonPlan.campaignIdx)
-        : getMaxCommYearsForCampaign((state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0]).campaignIdx);
+      let activePlanObj = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
+      if (state.step === 'balloon') activePlanObj = state.balloonPlan;
+      const maxCap = getMaxCommYearsForCampaign(activePlanObj.isManualRate ? -1 : activePlanObj.campaignIdx);
       const newYrs = Math.min(Math.max(parseInt(yrVal, 10) || 4, 1), maxCap);
 
-      if (state.step === 'calc') {
-        const plan = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
-        plan.commYears = newYrs;
-      } else if (state.step === 'balloon') {
-        state.balloonPlan.commYears = newYrs;
-      }
+      activePlanObj.commYears = newYrs;
       const yrInput = document.getElementById('mgCommYearsInput');
       if (yrInput) yrInput.value = `${newYrs} ปี`;
       calculateMarginModal();
@@ -6490,7 +6816,7 @@
       const parsed = parseInt(String(rawText).replace(/[^0-9]/g, ''), 10);
       if (!isNaN(parsed) && parsed > 0) {
         const plan = state.plans.find(p => p.id == state.margin.selectedPlanId) || state.plans[0];
-        const maxCap = getMaxCommYearsForCampaign(plan.campaignIdx);
+        const maxCap = getMaxCommYearsForCampaign(plan.isManualRate ? -1 : plan.campaignIdx);
         plan.commYears = Math.min(Math.max(parsed, 1), maxCap);
         calculateMarginModal();
       }
@@ -6519,6 +6845,7 @@
       const activeId = document.activeElement ? document.activeElement.id : '';
       if (activeId === 'mgValIns') mg.insManual = true;
       if (activeId === 'mgValAct') mg.actManual = true;
+      if (activeId === 'mgValReg') mg.regManual = true;
       if (activeId === 'mgValUio') mg.uioManual = true;
 
       mg.chkIns = document.getElementById('mgChkIns').checked;
@@ -6583,21 +6910,33 @@
         subsidyAmt = m.subsidyAmt;
         commAmt = m.commAmt;
         if (m.hasProgram) {
-          const commDiff = getCommRateAdjustment(plan);
-          const kbNote = autoInfo.kickBackValue > 0 ? ` | Kick Back +${fmt(autoInfo.kickBackValue)} ฿` : '';
-          const actNote = autoInfo.isFreeAct ? ' | แถม พ.ร.บ. (0 ฿)' : '';
-          rateHintText = `💡 ${plan.name}: คอม ${plan.commPct}% (${commDiff >= 0 ? '+' : ''}${commDiff.toFixed(2)}%) → ดอกเบี้ย ${m.rsPct.toFixed(2)}% | ยอดจัด ${fmt(m.finance)} ฿${kbNote}${actNote}`;
+          if (plan.isManualRate) {
+            rateHintText = `💡 ${plan.name} (กรอกดอกเบี้ยเอง): คอม ${plan.commPct}% × ${m.commYears} ปี → ดอกเบี้ย ${m.rsPct.toFixed(2)}% | ยอดจัด ${fmt(m.finance)} ฿`;
+          } else {
+            const commDiff = getCommRateAdjustment(plan);
+            const kbNote = autoInfo.kickBackValue > 0 ? ` | Kick Back +${fmt(autoInfo.kickBackValue)} ฿` : '';
+            const actNote = autoInfo.isFreeAct ? ' | แถม พ.ร.บ. (0 ฿)' : '';
+            rateHintText = `💡 ${plan.name}: คอม ${plan.commPct}% (${commDiff >= 0 ? '+' : ''}${commDiff.toFixed(2)}%) → ดอกเบี้ย ${m.rsPct.toFixed(2)}% | ยอดจัด ${fmt(m.finance)} ฿${kbNote}${actNote}`;
+          }
         } else {
-          rateHintText = `⚠️ ${plan.name}: ดาวน์ ${plan.downPct}% ไม่มีโปรแกรมผ่อน ${plan.term} เดือนในแคมเปญนี้`;
+          rateHintText = plan.isManualRate
+            ? `💡 ${plan.name}: กรุณากรอกอัตราดอกเบี้ยเองในหน้าคำนวณ`
+            : `⚠️ ${plan.name}: ดาวน์ ${plan.downPct}% ไม่มีโปรแกรมผ่อน ${plan.term} เดือนในแคมเปญนี้`;
         }
       } else if (state.step === 'balloon') {
         const b = computeBalloonDetails();
         planLabel = 'แผนบอลลูน';
         subsidyAmt = 0;
         commAmt = b.commAmt;
-        rateHintText = b.hasProgram
-          ? `💡 แผนบอลลูน (${b.n} เดือน): คอม ${state.balloonPlan.commPct}% → ดอกเบี้ย ${b.rPct.toFixed(2)}% | ยอดจัด ${fmt(b.financeMain)} ฿${autoInfo.kickBackValue > 0 ? ` | Kick Back +${fmt(autoInfo.kickBackValue)} ฿` : ''}`
-          : `⚠️ ดาวน์ ${state.balloonPlan.downPct}% ไม่มีโปรแกรมในแคมเปญ Easy Pay นี้`;
+        if (b.hasProgram) {
+          rateHintText = state.balloonPlan.isManualRate
+            ? `💡 แผนบอลลูน (กรอกดอกเบี้ยเอง · ${b.n} เดือน): คอม ${state.balloonPlan.commPct}% → ดอกเบี้ย ${b.rPct.toFixed(2)}% | ยอดจัด ${fmt(b.financeMain)} ฿`
+            : `💡 แผนบอลลูน (${b.n} เดือน): คอม ${state.balloonPlan.commPct}% → ดอกเบี้ย ${b.rPct.toFixed(2)}% | ยอดจัด ${fmt(b.financeMain)} ฿${autoInfo.kickBackValue > 0 ? ` | Kick Back +${fmt(autoInfo.kickBackValue)} ฿` : ''}`;
+        } else {
+          rateHintText = state.balloonPlan.isManualRate
+            ? `💡 แผนบอลลูน: กรุณากรอกอัตราดอกเบี้ยเองในหน้าคำนวณ`
+            : `⚠️ ดาวน์ ${state.balloonPlan.downPct}% ไม่มีโปรแกรมในแคมเปญ Easy Pay นี้`;
+        }
       } else {
         planLabel = 'ซื้อสด';
         subsidyAmt = 0;
@@ -6638,8 +6977,19 @@
       updateBlackSummaryBoxDOM();
       document.getElementById('marginModal').classList.add('hidden');
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 4 — นำไปต่อกับชุดที่ 5 เดิมได้เลย] ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 4 — พิมพ์ "ต่อชุดที่ 5" เพื่อรับชุดสุดท้าย] ====================
 // ==================== PRINT MODAL, TEMPLATE SELECTOR (รูปแบบที่ 1, 2, 3) & EXPORT PNG/JPG ====================
+
+    function getCleanCampaignTitleForPrint(planObj, cp) {
+      if (!planObj) return '';
+      const typed = String(planObj.customCampaignText || '').trim();
+      if (planObj.isManualRate) {
+        if (typed && typed !== MANUAL_CAMPAIGN_LABEL) return typed;
+        return '';
+      }
+      if (typed && typed !== MANUAL_CAMPAIGN_LABEL) return typed;
+      return cp?.campaignName || '';
+    }
 
     function updateTemplate3PhotoUI() {
       const photoBox = document.getElementById('modalTemplate3CarPhotoBox');
@@ -6758,7 +7108,24 @@
     }
 
     function onCustomerTypeChange(typeVal) {
-      state.deliveryFees.customerType = typeVal === 'corporate' ? 'corporate' : 'individual';
+      const cleanType = typeVal === 'corporate' ? 'corporate' : 'individual';
+      state.deliveryFees.customerType = cleanType;
+      state.margin.regType = cleanType;
+      state.margin.regManual = false;
+
+      const autoReg = getAutoRegFeeForType(cleanType);
+      state.margin.regAmt = autoReg;
+      state.deliveryFees.regFee = autoReg;
+
+      const valRegInput = document.getElementById('valRegFee');
+      if (valRegInput) valRegInput.value = fmt(autoReg);
+
+      const mgRegTypeSel = document.getElementById('mgRegTypeSelect');
+      if (mgRegTypeSel) mgRegTypeSel.value = cleanType;
+      const mgRegInput = document.getElementById('mgValReg');
+      if (mgRegInput) mgRegInput.value = fmt(autoReg);
+
+      updateBlackSummaryBoxDOM();
       updateModalDocPreview();
     }
 
@@ -6837,7 +7204,7 @@
 
     function readDeliveryFeesFromModal() {
       const df = state.deliveryFees;
-      df.customerType = document.getElementById('selCustomerType').value;
+      df.customerType = document.getElementById('selCustomerType').value === 'corporate' ? 'corporate' : 'individual';
       df.useBookingDeposit = document.getElementById('chkBookingDeposit').checked;
       df.bookingDeposit = num(document.getElementById('valBookingDeposit').value);
       df.useRegFee = document.getElementById('chkRegFee').checked;
@@ -6855,6 +7222,8 @@
       df.otherFeeSign = document.getElementById('selOtherFeeSign').value;
       df.otherFeeAmt = num(document.getElementById('valOtherFeeAmt').value);
 
+      state.margin.regType = df.customerType;
+      state.margin.regAmt = df.regFee;
       state.margin.chkReg = !df.useRegFee;
       if (state.step !== 'cash') {
         if (df.useDownDiscount) state.margin.downDiscount = df.downDiscount;
@@ -7087,9 +7456,9 @@
 
         const rowsHtml = plansToRender.map(p => {
           const m = computePlanMetrics(p, ctx.finalNet);
-          const cp = p.campaignIdx >= 0 ? state.campaigns[p.campaignIdx] : null;
+          const cp = (!p.isManualRate && p.campaignIdx >= 0) ? state.campaigns[p.campaignIdx] : null;
           const finLabel = p.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-          const campTitle = p.customCampaignText || cp?.campaignName || '';
+          const campTitle = getCleanCampaignTitleForPrint(p, cp);
           const rateCell = m.hasProgram && m.rsPct !== null ? `${m.rsPct.toFixed(2)}%` : '-';
           const monthlyCell = m.hasProgram
             ? `${fmt(m.monthly)} ฿`
@@ -7150,9 +7519,9 @@
       } else if (state.step === 'balloon') {
         docBadgeText = 'ใบเสนอราคาบอลลูน / BALLOON QUOTATION';
         const b = computeBalloonDetails();
-        const cp = state.balloonPlan.campaignIdx >= 0 ? state.campaigns[state.balloonPlan.campaignIdx] : null;
+        const cp = (!state.balloonPlan.isManualRate && state.balloonPlan.campaignIdx >= 0) ? state.campaigns[state.balloonPlan.campaignIdx] : null;
         const finLabel = state.balloonPlan.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-        const campLabel = state.balloonPlan.customCampaignText || cp?.campaignName || '';
+        const campLabel = getCleanCampaignTitleForPrint(state.balloonPlan, cp);
         const bRateStr = b.hasProgram && b.rPct !== null ? `${b.rPct.toFixed(2)}%` : '-';
         const bMonthlyStr = !b.hasProgram
           ? '<span class="text-rose-600">ไม่มีโปรแกรมในเงื่อนไขนี้</span>'
@@ -7160,7 +7529,7 @@
 
         modeSectionHtml = `
           <h3 class="font-bold text-slate-800 mb-1 text-[10.5px] flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span> ตารางแผนการผ่อนชำระแบบบอลลูน (Balloon / Easy Pay) - ${finLabel} ${campLabel ? '(' + campLabel + ')' : ''}
+            <span class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span> ตารางแผนการผ่อนชำระแบบบอลลูน (Balloon / Easy Pay) - ${finLabel}${campLabel ? ' (' + campLabel + ')' : ''}
           </h3>
           <table class="w-full border-collapse border border-slate-300 text-center text-[10px]">
             <thead>
@@ -7365,9 +7734,9 @@
 
         const rowsHtml = plansToRender.map((p, idx) => {
           const m = computePlanMetrics(p, ctx.finalNet);
-          const cp = p.campaignIdx >= 0 ? state.campaigns[p.campaignIdx] : null;
+          const cp = (!p.isManualRate && p.campaignIdx >= 0) ? state.campaigns[p.campaignIdx] : null;
           const finLabel = p.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-          const campTitle = p.customCampaignText || cp?.campaignName || '';
+          const campTitle = getCleanCampaignTitleForPrint(p, cp);
           const isPrimary = idx === 0;
           const rateCell = m.hasProgram && m.rsPct !== null ? `${m.rsPct.toFixed(2)}%` : '-';
           const monthlyCell = m.hasProgram
@@ -7426,9 +7795,9 @@
       } else if (state.step === 'balloon') {
         docTypeSubtitle = 'BALLOON / EASY PAY QUOTATION';
         const b = computeBalloonDetails();
-        const cp = state.balloonPlan.campaignIdx >= 0 ? state.campaigns[state.balloonPlan.campaignIdx] : null;
+        const cp = (!state.balloonPlan.isManualRate && state.balloonPlan.campaignIdx >= 0) ? state.campaigns[state.balloonPlan.campaignIdx] : null;
         const finLabel = state.balloonPlan.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-        const campLabel = state.balloonPlan.customCampaignText || cp?.campaignName || '';
+        const campLabel = getCleanCampaignTitleForPrint(state.balloonPlan, cp);
         const bRateStr = b.hasProgram && b.rPct !== null ? `${b.rPct.toFixed(2)}%` : '-';
         const bMonthlyStr = !b.hasProgram
           ? '<span class="text-rose-600 text-[9.5px]">ไม่มีโปรแกรม</span>'
@@ -7437,7 +7806,7 @@
         modeSectionHtml = `
           <div class="mb-2.5">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[9.5px] font-extrabold tracking-widest uppercase text-slate-800">02 / แผนการผ่อนชำระแบบบอลลูน (${finLabel} ${campLabel ? '• ' + campLabel : ''})</span>
+              <span class="text-[9.5px] font-extrabold tracking-widest uppercase text-slate-800">02 / แผนการผ่อนชำระแบบบอลลูน (${finLabel}${campLabel ? ' • ' + campLabel : ''})</span>
               <span class="text-[8.5px] text-slate-400">หน่วย: บาท (THB)</span>
             </div>
             <table class="w-full border-collapse border border-slate-200 text-[9.5px]">
@@ -7632,9 +8001,9 @@
 
         const rowsHtml = plansToRender.map(p => {
           const m = computePlanMetrics(p, ctx.finalNet);
-          const cp = p.campaignIdx >= 0 ? state.campaigns[p.campaignIdx] : null;
+          const cp = (!p.isManualRate && p.campaignIdx >= 0) ? state.campaigns[p.campaignIdx] : null;
           const finLabel = p.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-          const campTitle = p.customCampaignText || cp?.campaignName || '';
+          const campTitle = getCleanCampaignTitleForPrint(p, cp);
           const rateCell = m.hasProgram && m.rsPct !== null ? `${m.rsPct.toFixed(2)}%` : '-';
           const monthlyCell = m.hasProgram
             ? `${fmt(m.monthly)} <span class="text-[10px] font-bold">฿</span>`
@@ -7697,9 +8066,9 @@
       } else if (state.step === 'balloon') {
         mainHeadline = 'ใบเสนอราคาผ่อนแบบบอลลูน';
         const b = computeBalloonDetails();
-        const cp = state.balloonPlan.campaignIdx >= 0 ? state.campaigns[state.balloonPlan.campaignIdx] : null;
+        const cp = (!state.balloonPlan.isManualRate && state.balloonPlan.campaignIdx >= 0) ? state.campaigns[state.balloonPlan.campaignIdx] : null;
         const finLabel = state.balloonPlan.customFinanceText || cp?.finance || 'ไฟแนนซ์มาตรฐาน';
-        const campLabel = state.balloonPlan.customCampaignText || cp?.campaignName || '';
+        const campLabel = getCleanCampaignTitleForPrint(state.balloonPlan, cp);
         const bRateStr = b.hasProgram && b.rPct !== null ? `${b.rPct.toFixed(2)}%` : '-';
         const bMonthlyStr = !b.hasProgram
           ? '<span class="text-rose-700 text-[10px]">ไม่มีโปรแกรม</span>'
@@ -7709,7 +8078,7 @@
           <div class="mb-3">
             <div class="flex items-center gap-2 mb-1.5">
               <span class="w-5 h-5 rounded-md bg-[#4a453c] text-[#f3e7c9] flex items-center justify-center text-[11px]">🎈</span>
-              <span class="text-[11px] font-extrabold text-slate-900 tracking-wide">ตารางแผนการผ่อนชำระแบบบอลลูน (${finLabel} ${campLabel ? '- ' + campLabel : ''})</span>
+              <span class="text-[11px] font-extrabold text-slate-900 tracking-wide">ตารางแผนการผ่อนชำระแบบบอลลูน (${finLabel}${campLabel ? ' - ' + campLabel : ''})</span>
             </div>
             <div class="rounded-xl overflow-hidden border border-[#dfd6be] shadow-2xs">
               <table class="w-full border-collapse text-[10px]">
@@ -8113,8 +8482,13 @@
       state.printTemplate = payload.printTemplate || 1;
       if (Array.isArray(payload.plans)) state.plans = payload.plans;
       if (payload.balloonPlan) state.balloonPlan = payload.balloonPlan;
-      if (payload.margin) state.margin = { ...createDefaultMarginState(), ...payload.margin };
-      if (payload.deliveryFees) state.deliveryFees = payload.deliveryFees;
+      if (payload.deliveryFees) state.deliveryFees = { ...createDefaultDeliveryFees(), ...payload.deliveryFees };
+      if (payload.margin) {
+        state.margin = { ...createDefaultMarginState(), ...payload.margin };
+        if (!state.margin.regType) {
+          state.margin.regType = state.deliveryFees.customerType || 'individual';
+        }
+      }
       if (payload.sales) state.sales = { ...state.sales, ...payload.sales };
       state.step = payload.step || 'calc';
 
@@ -8258,7 +8632,6 @@
       if (commOptsEl) commOptsEl.value = `${c1}%, ${c2}%`;
     }
 
-    // เติมข้อมูลแคมเปญลงในฟอร์มตั้งค่า (ใช้ร่วมกันทั้ง AI Vision และปุ่ม คัดลอกแคมเปญ)
     function populateCampaignFormFromObject(data) {
       if (!data) return;
       if (data.finance !== undefined && document.getElementById('financeCompanyInput')) {
@@ -8320,7 +8693,6 @@
         if (document.getElementById('easySpecialDownLabelInput')) document.getElementById('easySpecialDownLabelInput').value = data.specialDownLabel || '-';
       }
 
-      // เติมตารางเรทดอกเบี้ย (รองรับเครื่องหมาย *)
       if (data.rates) {
         [...DOWN_TIERS, 0].forEach(down => {
           AVAILABLE_MONTHS.forEach(month => {
@@ -8342,7 +8714,6 @@
         });
       }
 
-      // เติมเงื่อนไขพิเศษชั้นที่ 2 และเปิดกล่องอัตโนมัติถ้ามีข้อมูล
       let hasAdv = false;
       if (num(data.minLoanAmount) > 0 && document.getElementById('campaignMinLoanAmountInput')) {
         document.getElementById('campaignMinLoanAmountInput').value = num(data.minLoanAmount);
@@ -8403,7 +8774,6 @@
       }, 60);
     }
 
-    // บีบอัดรูปภาพผ่าน Canvas ก่อนส่งให้ AI Vision (แก้ปัญหาไฟล์ใหญ่ & ชนิดไฟล์มือถือ)
     function compressImageFileForAiVision(file) {
       return new Promise((resolve, reject) => {
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
@@ -8437,7 +8807,6 @@
             resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.85), mimeType: 'image/jpeg' });
           };
           img.onerror = () => {
-            // หากบราวเซอร์ไม่รองรับการแสดงภาพ (เช่น HEIC) ให้ส่งไฟล์ดิบไปให้ตรวจสอบ
             resolve({ dataUrl: e.target.result, mimeType: file.type || 'image/jpeg' });
           };
           img.src = e.target.result;
@@ -8660,6 +9029,8 @@
       const insuranceOther = num(document.getElementById('newCarInsOther').value);
       const actFee = num(document.getElementById('newCarActFee')?.value || 646) || 646;
       const regFee = num(document.getElementById('newCarRegFee').value);
+      const regFeeCorpEl = document.getElementById('newCarRegFeeCorp');
+      const regFeeCorp = (regFeeCorpEl && String(regFeeCorpEl.value).trim() !== '') ? num(regFeeCorpEl.value) : regFee;
 
       const colors = [];
       document.querySelectorAll('#colorRowsContainer .color-row').forEach(row => {
@@ -8681,6 +9052,7 @@
         insuranceOther,
         actFee,
         regFee,
+        regFeeCorp,
         mgNormal,
         mgSpecial,
         mgOther,
@@ -8703,7 +9075,7 @@
         }).catch(() => null);
       }
 
-      alert('✅ บันทึกข้อมูลรุ่นรถ ค่าประกัน 3 รูปแบบ และค่า พ.ร.บ. เรียบร้อยแล้ว!');
+      alert('✅ บันทึกข้อมูลรุ่นรถ ค่าประกัน 3 รูปแบบ ค่า พ.ร.บ. และค่าจดทะเบียน (บุคคล/นิติบุคคล) เรียบร้อยแล้ว!');
       render();
     }
 
@@ -8812,6 +9184,7 @@
           Insurance_Other: num(c.insuranceOther ?? c.insurance ?? 18900),
           ActFee: num(c.actFee || 646),
           RegFee: num(c.regFee ?? 3500),
+          RegFee_Corp: num(c.regFeeCorp ?? c.regFee ?? 3500),
           MG_Normal: num(c.mgNormal ?? c.mg ?? 0),
           MG_Special: num(c.mgSpecial ?? 0),
           MG_Other_Cash: num(c.mgOther ?? 0),
@@ -8821,7 +9194,8 @@
           rows.push({
             Model: 'EXAMPLE', Grade: 'V', Price: 850000,
             Insurance_Normal: 25700, Insurance_Special: 0, Insurance_Other: 18900,
-            ActFee: 646, RegFee: 3500, MG_Normal: 80000, MG_Special: 50000, MG_Other_Cash: 70000,
+            ActFee: 646, RegFee: 3500, RegFee_Corp: 5500,
+            MG_Normal: 80000, MG_Special: 50000, MG_Other_Cash: 70000,
             Colors: 'สีมาตรฐาน:0 | สีขาวมุก:10000'
           });
         }
@@ -8957,7 +9331,7 @@
         const importedAcc = [];
         const importedCamps = [];
 
-        // 1. Sheet 1_Cars (รองรับ ActFee + ไฟล์เก่าที่ไม่มี ActFee)
+        // 1. Sheet 1_Cars (รองรับ ActFee + RegFee + RegFee_Corp + ไฟล์เก่าทุกเวอร์ชัน)
         const carsSheetName = wb.SheetNames.find(n => n.toLowerCase().includes('car')) || (mode === 'cars' ? wb.SheetNames[0] : null);
         if ((mode === 'all' || mode === 'cars') && carsSheetName && wb.Sheets[carsSheetName]) {
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[carsSheetName]);
@@ -8976,6 +9350,9 @@
             const insSpecial = r.Insurance_Special !== undefined ? num(r.Insurance_Special) : fallbackIns;
             const insOther = r.Insurance_Other !== undefined ? num(r.Insurance_Other) : fallbackIns;
             const actFee = r.ActFee !== undefined && num(r.ActFee) > 0 ? num(r.ActFee) : 646;
+            const regFee = num(r.RegFee ?? r['ค่าจดทะเบียน'] ?? r['ค่าจดทะเบียนบุคคล'] ?? 3500);
+            const rawRegCorp = r.RegFee_Corp ?? r.RegFeeCorp ?? r['ค่าจดทะเบียนนิติบุคคล'];
+            const regFeeCorp = (rawRegCorp !== undefined && String(rawRegCorp).trim() !== '') ? num(rawRegCorp) : regFee;
 
             const carObj = normalizeCar({
               id: `car_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -8988,7 +9365,8 @@
               insuranceSpecial: insSpecial,
               insuranceOther: insOther,
               actFee,
-              regFee: num(r.RegFee ?? 3500),
+              regFee,
+              regFeeCorp,
               mgNormal: num(r.MG_Normal ?? r.MG ?? 0),
               mgSpecial: num(r.MG_Special ?? r.MG_Normal ?? 0),
               mgOther: num(r.MG_Other_Cash ?? r.MG_Other ?? 0),
@@ -9034,7 +9412,7 @@
           });
         }
 
-        // 3. Sheet 3_Campaigns (รองรับทุกคอลัมน์ Universal + ไฟล์ Excel เวอร์ชันเดิม + เครื่องหมาย *)
+        // 3. Sheet 3_Campaigns
         const campSheetName = wb.SheetNames.find(n => n.toLowerCase().includes('camp') || n.toLowerCase().includes('rate')) || (mode === 'campaigns' ? wb.SheetNames[0] : null);
         if ((mode === 'all' || mode === 'campaigns') && campSheetName && wb.Sheets[campSheetName]) {
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[campSheetName]);
@@ -9440,7 +9818,7 @@
         const carsRows = (data.cars || []).map(c => ({
           Brand: c.brand, Model: c.model, Grade: c.grade, Price: c.price,
           Insurance_Normal: c.insuranceNormal, Insurance_Special: c.insuranceSpecial, Insurance_Other: c.insuranceOther,
-          ActFee: c.actFee ?? 646, RegFee: c.regFee,
+          ActFee: c.actFee ?? 646, RegFee: c.regFee ?? 3500, RegFee_Corp: c.regFeeCorp ?? c.regFee ?? 3500,
           MG_Normal: c.mgNormal, MG_Special: c.mgSpecial, MG_Other: c.mgOther,
           Colors: (c.colors || []).map(col => `${col.name}:${col.price}`).join(' | ')
         }));
@@ -9528,7 +9906,7 @@
 
       const brandText = brand === 'ALL' ? 'ทุกแบรนด์' : brand.toUpperCase();
       const selectedParts = [];
-      if (includeCars) selectedParts.push('รุ่นรถ/ราคา (+ประกัน 3 ช่อง +พ.ร.บ.)');
+      if (includeCars) selectedParts.push('รุ่นรถ/ราคา (+ประกัน 3 ช่อง +พ.ร.บ. +ทะเบียนบุคคล/นิติบุคคล)');
       if (includeMg) selectedParts.push('MG');
       if (includeAccessories) selectedParts.push('อุปกรณ์ตกแต่ง');
       if (includeCampaigns) selectedParts.push('แคมเปญดอกเบี้ย');
