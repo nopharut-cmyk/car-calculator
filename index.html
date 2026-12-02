@@ -4186,12 +4186,17 @@
       return indFee;
     }
 
+    // กรองอุปกรณ์ตกแต่งแบบตรงแบรนด์ + ตรงรุ่นเท่านั้น (รองรับทุกแบรนด์ ไม่ดึงรุ่นอื่นมาปนเมื่อรุ่นที่เลือกยังไม่มีอุปกรณ์)
     function getAccessoriesForCurrentModel() {
+      const curBrand = String(state.selectedBrand || '').trim().toLowerCase();
       const targetModelKey = getModelFolderKey(state.selectedModel);
-      const brandAcc = state.accessoriesList.filter(a => a.brand === state.selectedBrand);
-      if (!state.selectedModel || targetModelKey === 'UNSPECIFIED_MODEL') return brandAcc;
-      const matched = brandAcc.filter(a => getModelFolderKey(a.model) === targetModelKey);
-      return matched.length > 0 ? matched : brandAcc;
+      const brandAcc = state.accessoriesList.filter(
+        a => String(a.brand || '').trim().toLowerCase() === curBrand
+      );
+      if (!state.selectedModel || targetModelKey === 'UNSPECIFIED_MODEL') {
+        return brandAcc.filter(a => getModelFolderKey(a.model) === 'ALL');
+      }
+      return brandAcc.filter(a => getModelFolderKey(a.model) === targetModelKey);
     }
 
     function getActiveCampaignForMargin() {
@@ -4310,12 +4315,13 @@
       syncMarginToDeliveryFees();
     }
 
-    function matchCampaignsForCurrentModel() {
+    function matchCampaignsForCurrentModel(preserveManual = false) {
       const stdPool = getFilteredCampaignsForPlan('', 'standard', state.selectedModel, state.selectedGradeText);
       const easyPool = getFilteredCampaignsForPlan('', 'balloon', state.selectedModel, state.selectedGradeText);
 
       const matchedStd = stdPool[0] || null;
       state.plans.forEach(p => {
+        if (preserveManual && p.isManualRate) return;
         p.isManualRate = false;
         if (matchedStd) {
           const cp = matchedStd.cp;
@@ -4333,24 +4339,26 @@
         }
       });
 
-      const matchedEasy = easyPool[0] || null;
-      state.balloonPlan.isManualRate = false;
-      if (matchedEasy) {
-        const bCp = matchedEasy.cp;
-        state.balloonPlan.campaignIdx = matchedEasy.index;
-        state.balloonPlan.term = Number(bCp.balloonTerm || 60);
-        state.balloonPlan.customFinanceText = '';
-        state.balloonPlan.customCampaignText = '';
-        state.balloonPlan.customRate = '';
-        state.balloonPlan.useSpecialDown = false;
-        state.balloonPlan.commPct = Number(bCp.easyCommCol1 ?? bCp.comPct ?? 8);
-        state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, matchedEasy.index);
-        if (bCp.balloonPct) {
-          state.balloonPlan.balloonPct = num(bCp.balloonPct) || 30;
+      if (!(preserveManual && state.balloonPlan.isManualRate)) {
+        const matchedEasy = easyPool[0] || null;
+        state.balloonPlan.isManualRate = false;
+        if (matchedEasy) {
+          const bCp = matchedEasy.cp;
+          state.balloonPlan.campaignIdx = matchedEasy.index;
+          state.balloonPlan.term = Number(bCp.balloonTerm || 60);
+          state.balloonPlan.customFinanceText = '';
+          state.balloonPlan.customCampaignText = '';
+          state.balloonPlan.customRate = '';
+          state.balloonPlan.useSpecialDown = false;
+          state.balloonPlan.commPct = Number(bCp.easyCommCol1 ?? bCp.comPct ?? 8);
+          state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, matchedEasy.index);
+          if (bCp.balloonPct) {
+            state.balloonPlan.balloonPct = num(bCp.balloonPct) || 30;
+          }
+        } else {
+          state.balloonPlan.campaignIdx = -1;
+          state.balloonPlan.term = 60;
         }
-      } else {
-        state.balloonPlan.campaignIdx = -1;
-        state.balloonPlan.term = 60;
       }
     }
 
@@ -4380,7 +4388,7 @@
       state.selectedColorText = currentCar ? `${firstColor.name} (+${fmt(firstColor.price)} ฿)` : 'สีมาตรฐาน';
       state.driveOffInputText = '';
 
-      matchCampaignsForCurrentModel();
+      matchCampaignsForCurrentModel(false);
       ensureValidTermsForPlans();
       syncCurrentCarDefaultsToMargin(true);
     }
@@ -4426,7 +4434,11 @@
 
     function onModelTextInput(val) {
       state.selectedModel = formatEPower(val);
-      matchCampaignsForCurrentModel();
+      const curCar = state.selectedCarId ? state.cars.find(c => c.id == state.selectedCarId) : null;
+      if (curCar && getModelFolderKey(curCar.model) !== getModelFolderKey(state.selectedModel)) {
+        state.selectedCarId = null;
+      }
+      matchCampaignsForCurrentModel(true);
       ensureValidTermsForPlans();
       syncCurrentCarDefaultsToMargin(true);
       triggerCurrentModeCalc();
@@ -4444,7 +4456,7 @@
       const firstColor = (car && car.colors && car.colors[0]) ? car.colors[0] : { name: 'สีมาตรฐาน', price: 0 };
       state.selectedColorText = `${firstColor.name} (+${fmt(firstColor.price)} ฿)`;
 
-      matchCampaignsForCurrentModel();
+      matchCampaignsForCurrentModel(false);
       ensureValidTermsForPlans();
       syncCurrentCarDefaultsToMargin(true);
       render();
@@ -4460,7 +4472,7 @@
         const firstColor = (car.colors && car.colors[0]) ? car.colors[0] : { name: 'สีมาตรฐาน', price: 0 };
         state.selectedColorText = `${firstColor.name} (+${fmt(firstColor.price)} ฿)`;
       }
-      matchCampaignsForCurrentModel();
+      matchCampaignsForCurrentModel(false);
       ensureValidTermsForPlans();
       syncCurrentCarDefaultsToMargin(true);
       render();
@@ -6388,12 +6400,12 @@
       const badge = document.getElementById('mgAccModelBadge');
       if (!grid) return;
 
-      const modelName = formatEPower(state.selectedModel || 'ทุกรุ่น');
+      const modelName = formatEPower(state.selectedModel || 'ยังไม่ได้ระบุรุ่น');
       if (badge) badge.innerText = `(รุ่น: ${modelName})`;
 
       const modelAcc = getAccessoriesForCurrentModel();
       if (modelAcc.length === 0) {
-        grid.innerHTML = `<div class="sm:col-span-3 p-4 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">ยังไม่มีรายการอุปกรณ์ตกแต่งสำหรับรุ่นนี้ (กดปุ่ม "+ เพิ่มอุปกรณ์" ด้านล่างได้เลย)</div>`;
+        grid.innerHTML = `<div class="sm:col-span-3 p-4 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">ยังไม่มีรายการอุปกรณ์ตกแต่งสำหรับรุ่น ${modelName} (กดปุ่ม "+ เพิ่มอุปกรณ์" ด้านล่างได้เลย)</div>`;
         return;
       }
 
@@ -6977,7 +6989,7 @@
       updateBlackSummaryBoxDOM();
       document.getElementById('marginModal').classList.add('hidden');
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 4 — พิมพ์ "ต่อชุดที่ 5" เพื่อรับชุดสุดท้าย] ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 4 — นำไปต่อกับชุดที่ 5 ได้เลย] ====================
 // ==================== PRINT MODAL, TEMPLATE SELECTOR (รูปแบบที่ 1, 2, 3) & EXPORT PNG/JPG ====================
 
     function getCleanCampaignTitleForPrint(planObj, cp) {
