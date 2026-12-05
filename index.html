@@ -2426,7 +2426,7 @@
       `;
     }
 
-    // ==================== 1. หน้าคำนวณผ่อนมาตรฐาน (4 แผน — รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
+    // ==================== 1. หน้าคำนวณผ่อนมาตรฐาน (4 แผน — รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน + ปุ่มรับทราบ) ====================
 
     function renderCalculator() {
       const cardColors = [
@@ -2554,13 +2554,16 @@
                           <input type="text" id="plan-${p.id}-downAmt" value="${fmt(p.downAmt)}" oninput="updatePlanDownAmt(${p.id}, this.value)" onblur="this.value=fmt(num(this.value))" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-slate-800 outline-none">
                         </div>
 
-                        <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (+ ปุ่มขยายเวลา +1 เดือน) -->
+                        <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (+ ปุ่มขยายเวลา +1 เดือน + ปุ่มรับทราบ/ปิด) -->
                         <div id="plan-${p.id}-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
                           <div class="flex items-center gap-2">
                             <span>⚠️</span>
                             <span id="plan-${p.id}-minLoanWarnText"></span>
                           </div>
-                          ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${p.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors shrink-0">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${p.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
+                            <button type="button" onclick="dismissPlanWarning(${p.id})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 text-[11px] font-bold transition-colors" title="รับทราบและปิดการแจ้งเตือนนี้">✓ รับทราบ</button>
+                          </div>
                         </div>
 
                         <div class="sm:col-span-2">
@@ -2706,7 +2709,7 @@
       `;
     }
 
-    // ==================== 2. หน้าคำนวณ BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
+    // ==================== 2. หน้าคำนวณ BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน + ปุ่มรับทราบ) ====================
 
     function renderBalloonPage() {
       const bp = state.balloonPlan;
@@ -2806,13 +2809,16 @@
                     <input type="text" id="balloon-downAmt" value="${fmt(bp.downAmt)}" oninput="updateBalloonDownAmt(this.value)" onblur="this.value=fmt(num(this.value))" class="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-3 text-sm font-bold text-slate-800 outline-none">
                   </div>
 
-                  <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (โหมดบอลลูน) -->
+                  <!-- แถบแจ้งเตือนเกณฑ์อนุมัติ / ไม่มีโปรแกรม / หมดอายุ (โหมดบอลลูน + ปุ่มรับทราบ/ปิด) -->
                   <div id="balloon-minLoanWarn" class="hidden sm:col-span-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span>⚠️</span>
                       <span id="balloon-minLoanWarnText"></span>
                     </div>
-                    ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${bp.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors shrink-0">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${isExp ? `<button type="button" onclick="extendCampaignExpiryByOneMonth(${bp.campaignIdx})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors">🔄 ขยายเวลาแคมเปญ +1 เดือน</button>` : ''}
+                      <button type="button" onclick="dismissBalloonWarning()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 text-[11px] font-bold transition-colors" title="รับทราบและปิดการแจ้งเตือนนี้">✓ รับทราบ</button>
+                    </div>
                   </div>
 
                   <div class="sm:col-span-2 p-4 rounded-2xl bg-purple-50/70 border border-purple-200">
@@ -4150,7 +4156,7 @@
         </div>
       `;
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 3 — พิมพ์ "ต่อชุดที่ 4" เพื่อรับชุดที่ 4 และ 5] ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 3 — ต่อด้วยชุดที่ 4 ด้านล่าง] ====================
 // ==================== CORE LOGIC, RESET BUTTON, MG, 3-INSURANCE, ACT, REG (บุคคล/นิติบุคคล) & KICK BACK ====================
 
     function resetCurrentCalculation() {
@@ -4323,6 +4329,7 @@
       state.plans.forEach(p => {
         if (preserveManual && p.isManualRate) return;
         p.isManualRate = false;
+        p.dismissedWarnMsg = '';
         if (matchedStd) {
           const cp = matchedStd.cp;
           p.campaignIdx = matchedStd.index;
@@ -4342,6 +4349,7 @@
       if (!(preserveManual && state.balloonPlan.isManualRate)) {
         const matchedEasy = easyPool[0] || null;
         state.balloonPlan.isManualRate = false;
+        state.balloonPlan.dismissedWarnMsg = '';
         if (matchedEasy) {
           const bCp = matchedEasy.cp;
           state.balloonPlan.campaignIdx = matchedEasy.index;
@@ -4516,7 +4524,19 @@
       return Math.max(priceNoAcc + accessories, 0);
     }
 
-    // ==================== EXTEND CAMPAIGN EXPIRY (+1 MONTH — ทุกระดับ 1–3) ====================
+    // ==================== EXTEND CAMPAIGN EXPIRY (+1 MONTH) & DISMISS WARNINGS ====================
+
+    function dismissPlanWarning(planId) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (!plan) return;
+      plan.dismissedWarnMsg = plan.lastWarnMsg || '__DISMISSED__';
+      calculateAll();
+    }
+
+    function dismissBalloonWarning() {
+      state.balloonPlan.dismissedWarnMsg = state.balloonPlan.lastWarnMsg || '__DISMISSED__';
+      calculateBalloon();
+    }
 
     async function extendCampaignExpiryByOneMonth(campIdx) {
       const idx = parseInt(campIdx, 10);
@@ -4593,7 +4613,7 @@
       alert(`✅ ขยายวันหมดอายุทั้งกลุ่ม "${sampleName}" จำนวน ${expiredTargets.length} รายการ เพิ่มอีก 1 เดือนเรียบร้อยแล้ว!`);
     }
 
-    // ==================== STRICT TABLE-DRIVEN VALIDATION, AUTO-BEGINNING (*) & APPROVAL WARNINGS ====================
+    // ==================== STRICT TABLE-DRIVEN VALIDATION, AUTO-BEGINNING (*) & SMART APPROVAL WARNINGS (แบบ A) ====================
 
     function getMatchedDownTierForPlan(plan, cp) {
       if (!cp) return -1;
@@ -4767,7 +4787,10 @@
       return Number(eff.toFixed(4));
     }
 
-    function getCampaignApprovalWarnings(cp, financeAmt, netPrice, downPct, effectiveRate, financeReceivedInterest, tableRate = null) {
+    // เกณฑ์อนุมัติแบบ A (รองรับทุกแบรนด์):
+    // - ข้ามการเช็กดอกเบี้ยรับขั้นต่ำ เมื่อติ๊กซับดอกเบี้ย, เป็นเรทแคมเปญพิเศษ (*), เรท 0%, หรือ MG พิเศษ
+    // - เรทปกติเทียบเกณฑ์กับดอกเบี้ยหน้าตารางปกติ (ก่อนลดค่าคอม/ลดพิเศษ) เพื่อไม่แจ้งเตือนผิดเมื่อลดค่าคอม
+    function getCampaignApprovalWarnings(cp, financeAmt, netPrice, downPct, effectiveRate, interestForCheck, tableRate = null, opts = {}) {
       if (!cp || netPrice <= 0) return [];
       const msgs = [];
       if (num(cp.maxDownPct) > 0 && num(downPct) > num(cp.maxDownPct) + 1e-9) {
@@ -4778,9 +4801,14 @@
         msgs.push(`${prefix} ยอดจัดต้องไม่ต่ำกว่า ${fmt(cp.minLoanAmount)} ฿`);
       }
 
-      const isZeroOrFactorySub = (tableRate !== null && tableRate <= 0) || cp.mgType === 'special';
-      if (num(cp.minInterestAmount) > 0 && !isZeroOrFactorySub && financeReceivedInterest < num(cp.minInterestAmount)) {
-        msgs.push(`ดอกเบี้ยรับรวมซับ (${fmt(Math.round(financeReceivedInterest))} ฿) ต่ำกว่าเกณฑ์ขั้นต่ำ ${fmt(cp.minInterestAmount)} ฿`);
+      const skipMinInterest =
+        (tableRate !== null && tableRate <= 0) ||
+        cp.mgType === 'special' ||
+        Boolean(opts.isSubsidy) ||
+        Boolean(opts.isAutoBeginning);
+
+      if (num(cp.minInterestAmount) > 0 && !skipMinInterest && interestForCheck < num(cp.minInterestAmount)) {
+        msgs.push(`ดอกเบี้ยรับหน้าตาราง (${fmt(Math.round(interestForCheck))} ฿) ต่ำกว่าเกณฑ์ขั้นต่ำ ${fmt(cp.minInterestAmount)} ฿`);
       }
 
       if (num(cp.maxRatePct) > 0 && effectiveRate !== null && effectiveRate > num(cp.maxRatePct) + 1e-6) {
@@ -5062,6 +5090,7 @@
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
       plan.customFinanceText = financeName;
+      plan.dismissedWarnMsg = '';
       if (plan.isManualRate) {
         render();
         return;
@@ -5096,6 +5125,7 @@
     function updatePlanCampaign(planId, campIdx) {
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
+      plan.dismissedWarnMsg = '';
 
       // โหมด "-- กรอกดอกเบี้ยเอง --": ล้างชื่อแคมเปญเดิม & ข้อความหมดอายุ แต่คงสิทธิ์/ตัวเลขค่าประกันและ พ.ร.บ. ไว้ตามเดิม
       if (String(campIdx) === MANUAL_CAMPAIGN_VALUE) {
@@ -5113,7 +5143,6 @@
         if (plan.customRate === '' && prevRate !== null) {
           plan.customRate = plan.isBeginning ? Number((prevRate + 0.10).toFixed(4)) : prevRate;
         }
-        // ล็อกสิทธิ์ประกัน/พ.ร.บ. และ MG ที่แสดงอยู่เดิมไว้ไม่ให้ถูกล้างเมื่อสลับมาโหมดกรอกดอกเบี้ยเอง
         state.margin.insManual = true;
         state.margin.actManual = true;
         state.margin.mgManual = true;
@@ -5155,6 +5184,7 @@
       if (plan) {
         plan.term = parseInt(termVal, 10) || 48;
         plan.commYears = getDefaultCommYearsForTerm(plan.term, plan.isManualRate ? -1 : plan.campaignIdx);
+        plan.dismissedWarnMsg = '';
         if (!plan.isManualRate) {
           plan.customRate = '';
           syncAutoBeginningForPlan(plan);
@@ -5185,6 +5215,7 @@
     function onQuickDownSelect(planId, val) {
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
+      plan.dismissedWarnMsg = '';
       if (val === 'SPECIAL') {
         const cp = (!plan.isManualRate && plan.campaignIdx >= 0) ? state.campaigns[plan.campaignIdx] : null;
         const rawLbl = String(cp?.specialDownLabel || '0').trim();
@@ -5411,15 +5442,34 @@
             allWarnings.push(`ดาวน์ ${p.downPct}% ไม่มีโปรแกรมผ่อน ${p.term} เดือนในแคมเปญนี้ (ผ่อนได้สูงสุด ${maxTerm} เดือน)`);
           }
         } else if (!isManual && cp && m.hasProgram) {
-          const financeReceivedInterest = m.totalInterest + m.subsidyAmt;
-          allWarnings.push(...getCampaignApprovalWarnings(cp, m.finance, netPrice, p.downPct, m.rPct, financeReceivedInterest, cellInfo.rate));
+          const nMonths = Math.max(num(p.term), 1);
+          const baseTableInterest = (cellInfo.rate !== null)
+            ? m.finance * (cellInfo.rate / 100) * (nMonths / 12)
+            : (m.totalInterest + m.subsidyAmt);
+          const interestForCheck = Math.max(m.totalInterest + m.subsidyAmt, baseTableInterest);
+          allWarnings.push(...getCampaignApprovalWarnings(
+            cp,
+            m.finance,
+            netPrice,
+            p.downPct,
+            m.rPct,
+            interestForCheck,
+            cellInfo.rate,
+            { isSubsidy: p.isSubsidy, isAutoBeginning: cellInfo.isAutoBeginning }
+          ));
         }
 
         const warnMsg = allWarnings.join(' | ');
+        p.lastWarnMsg = warnMsg;
+        if (!warnMsg) {
+          p.dismissedWarnMsg = '';
+        }
+        const shouldShowWarn = Boolean(warnMsg && p.dismissedWarnMsg !== warnMsg);
+
         const warnBox = document.getElementById(`plan-${p.id}-minLoanWarn`);
         const warnText = document.getElementById(`plan-${p.id}-minLoanWarnText`);
         if (warnBox && warnText) {
-          if (warnMsg) {
+          if (shouldShowWarn) {
             warnText.innerText = warnMsg;
             warnBox.classList.remove('hidden');
             if (rateInput) {
@@ -5483,11 +5533,12 @@
       });
     }
 
-    // ==================== HANDLERS & FORMULA: BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มขยายเวลา +1 เดือน) ====================
+    // ==================== HANDLERS & FORMULA: BALLOON (รองรับ "-- กรอกดอกเบี้ยเอง --" + ปุ่มรับทราบ) ====================
 
     function selectBalloonFinanceCompany(financeName) {
       const bp = state.balloonPlan;
       bp.customFinanceText = financeName;
+      bp.dismissedWarnMsg = '';
       if (bp.isManualRate) {
         render();
         return;
@@ -5502,6 +5553,7 @@
 
     function updateBalloonCampaign(campIdx) {
       const bp = state.balloonPlan;
+      bp.dismissedWarnMsg = '';
 
       if (String(campIdx) === MANUAL_CAMPAIGN_VALUE) {
         const prevCp = bp.campaignIdx >= 0 ? state.campaigns[bp.campaignIdx] : null;
@@ -5516,7 +5568,6 @@
         if (bp.customRate === '' && prevRate !== null) {
           bp.customRate = prevRate;
         }
-        // คงสิทธิ์และตัวเลขประกัน/พ.ร.บ. ไว้ตามเดิมเมื่อสลับมากรอกดอกเบี้ยเอง
         state.margin.insManual = true;
         state.margin.actManual = true;
         state.margin.mgManual = true;
@@ -5554,6 +5605,7 @@
     function updateBalloonTerm(termVal) {
       state.balloonPlan.term = Number(termVal) || 60;
       state.balloonPlan.commYears = getDefaultCommYearsForTerm(state.balloonPlan.term, state.balloonPlan.isManualRate ? -1 : state.balloonPlan.campaignIdx);
+      state.balloonPlan.dismissedWarnMsg = '';
       render();
     }
 
@@ -5574,6 +5626,7 @@
 
     function onQuickBalloonDownSelect(val) {
       const bp = state.balloonPlan;
+      bp.dismissedWarnMsg = '';
       if (val === 'SPECIAL') {
         const cp = (!bp.isManualRate && bp.campaignIdx >= 0) ? state.campaigns[bp.campaignIdx] : null;
         const rawLbl = String(cp?.specialDownLabel || '0').trim();
@@ -5770,15 +5823,36 @@
       if (!isManual && cp && b.priceWithAcc > 0 && !b.hasProgram) {
         allWarnings.push(`ดาวน์ ${bp.downPct}% ไม่มีโปรแกรมในแคมเปญนี้`);
       } else if (!isManual && cp && b.hasProgram) {
-        const balTableRate = getTableRateInfoForPlan(bp).rate;
-        allWarnings.push(...getCampaignApprovalWarnings(cp, b.financeMain, b.priceWithAcc, bp.downPct, b.rPct, b.totalInterest, balTableRate));
+        const balCellInfo = getTableRateInfoForPlan(bp);
+        let interestForCheck = b.totalInterest;
+        if (balCellInfo.rate !== null && b.n > 0) {
+          const baseMonthly = (((b.n + 1) / 12) * b.financeMain * (balCellInfo.rate / 100) + (b.financeMain - b.balloonAmt)) / b.n;
+          const baseBalInterest = Math.max((baseMonthly * b.n + b.balloonAmt) - b.financeMain, 0);
+          interestForCheck = Math.max(b.totalInterest, baseBalInterest);
+        }
+        allWarnings.push(...getCampaignApprovalWarnings(
+          cp,
+          b.financeMain,
+          b.priceWithAcc,
+          bp.downPct,
+          b.rPct,
+          interestForCheck,
+          balCellInfo.rate,
+          { isSubsidy: false, isAutoBeginning: balCellInfo.isAutoBeginning }
+        ));
       }
+
       const warnMsg = allWarnings.join(' | ');
+      bp.lastWarnMsg = warnMsg;
+      if (!warnMsg) {
+        bp.dismissedWarnMsg = '';
+      }
+      const shouldShowWarn = Boolean(warnMsg && bp.dismissedWarnMsg !== warnMsg);
 
       const warnBox = document.getElementById('balloon-minLoanWarn');
       const warnText = document.getElementById('balloon-minLoanWarnText');
       if (warnBox && warnText) {
-        if (warnMsg) {
+        if (shouldShowWarn) {
           warnText.innerText = warnMsg;
           warnBox.classList.remove('hidden');
           if (rateInput) {
@@ -6383,7 +6457,7 @@
       }
     }
 
-    // ==================== MARGIN & COMMISSION POPUP ENGINE (เชื่อม บุคคล/นิติบุคคล + โหมดกรอกดอกเบี้ยเอง + ActFee + KickBack) ====================
+    // ==================== MARGIN & COMMISSION POPUP ENGINE (แบบที่ 1: เอาติ๊กออก = ช่องรายจ่ายเป็น 0 แต่ยังเก็บลูกค้าในกล่องดำ/ใบเสนอราคา) ====================
 
     function getCheckedAccessoriesTotal() {
       const modelAcc = getAccessoriesForCurrentModel();
@@ -6549,6 +6623,27 @@
       }
     }
 
+    function syncMarginExpenseInputDisplay() {
+      const mg = state.margin;
+      const activeId = document.activeElement ? document.activeElement.id : '';
+      const pairs = [
+        { chk: mg.chkIns, amt: mg.insAmt, id: 'mgValIns' },
+        { chk: mg.chkAct, amt: mg.actAmt, id: 'mgValAct' },
+        { chk: mg.chkReg, amt: mg.regAmt, id: 'mgValReg' },
+        { chk: mg.chkVat, amt: mg.vatAmt, id: 'mgValVat' }
+      ];
+      pairs.forEach(({ chk, amt, id }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (activeId !== id) {
+          el.value = chk ? fmt(amt) : '0';
+        }
+        el.className = chk
+          ? 'w-28 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1 text-right font-bold text-slate-800 outline-none'
+          : 'w-28 bg-slate-100/80 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg px-2.5 py-1 text-right font-bold text-slate-400 outline-none';
+      });
+    }
+
     function onMarginRegTypeChange(newRegType) {
       const cleanType = newRegType === 'corporate' ? 'corporate' : 'individual';
       state.margin.regType = cleanType;
@@ -6556,9 +6651,7 @@
       state.margin.regManual = false;
       state.margin.regAmt = getAutoRegFeeForType(cleanType);
 
-      const regInput = document.getElementById('mgValReg');
-      if (regInput) regInput.value = fmt(state.margin.regAmt);
-
+      syncMarginExpenseInputDisplay();
       syncMarginToDeliveryFees();
       updateBlackSummaryBoxDOM();
       calculateMarginModal();
@@ -6577,12 +6670,11 @@
       }
 
       const mgInput = document.getElementById('mgValBaseMg');
-      const insInput = document.getElementById('mgValIns');
       const insChk = document.getElementById('mgChkIns');
       if (mgInput) mgInput.value = fmt(state.margin.baseMg);
-      if (insInput) insInput.value = fmt(state.margin.insAmt);
       if (insChk) insChk.checked = state.margin.chkIns;
 
+      syncMarginExpenseInputDisplay();
       syncMarginToDeliveryFees();
       updateBlackSummaryBoxDOM();
       calculateMarginModal();
@@ -6653,14 +6745,12 @@
       if (mgRegTypeSel) mgRegTypeSel.value = activeRegType;
 
       document.getElementById('mgChkIns').checked = mg.chkIns;
-      document.getElementById('mgValIns').value = fmt(mg.insAmt);
       document.getElementById('mgChkAct').checked = mg.chkAct;
-      document.getElementById('mgValAct').value = fmt(mg.actAmt);
       document.getElementById('mgChkReg').checked = mg.chkReg;
-      document.getElementById('mgValReg').value = fmt(mg.regAmt);
-      document.getElementById('mgValDownDisc').value = fmt(mg.downDiscount);
       document.getElementById('mgChkVat').checked = mg.chkVat;
-      document.getElementById('mgValVat').value = fmt(mg.vatAmt);
+      syncMarginExpenseInputDisplay();
+
+      document.getElementById('mgValDownDisc').value = fmt(mg.downDiscount);
       document.getElementById('mgExpOtherLabel').value = mg.expOtherLabel;
       document.getElementById('mgExpOtherAmt').value = fmt(mg.expOtherAmt);
 
@@ -6763,18 +6853,15 @@
 
           const mgTypeSel = document.getElementById('mgTypeSelect');
           const mgInput = document.getElementById('mgValBaseMg');
-          const insInput = document.getElementById('mgValIns');
           const insChk = document.getElementById('mgChkIns');
-          const actInput = document.getElementById('mgValAct');
           const actChk = document.getElementById('mgChkAct');
           const uioInput = document.getElementById('mgValUio');
           if (mgTypeSel) mgTypeSel.value = autoInfo.mgType;
           if (mgInput) mgInput.value = fmt(state.margin.baseMg);
-          if (insInput) insInput.value = fmt(state.margin.insAmt);
           if (insChk) insChk.checked = state.margin.chkIns;
-          if (actInput) actInput.value = fmt(state.margin.actAmt);
           if (actChk) actChk.checked = state.margin.chkAct;
           if (uioInput) uioInput.value = fmt(state.margin.uioAmt);
+          syncMarginExpenseInputDisplay();
         }
       }
       populateMarginCommSelects();
@@ -6839,8 +6926,9 @@
       state.margin.downDiscount = disc;
       const autoVat = Math.round(disc * 0.07);
       state.margin.vatAmt = autoVat;
+      state.margin.vatManual = false;
       const vatEl = document.getElementById('mgValVat');
-      if (vatEl) vatEl.value = fmt(autoVat);
+      if (vatEl) vatEl.value = state.margin.chkVat ? fmt(autoVat) : '0';
 
       const baseDown = getPrimaryDownPaymentAmount();
       if (disc > 0) {
@@ -6852,23 +6940,50 @@
       onMarginInputChange();
     }
 
+    // แบบที่ 1: เอาติ๊กถูกออก = ช่องรายจ่ายแสดง 0 แต่คงยอดจริงไว้ส่งไปบวกเก็บลูกค้าที่กล่องสรุปสีดำและใบเสนอราคา
     function onMarginInputChange() {
       const mg = state.margin;
       const activeId = document.activeElement ? document.activeElement.id : '';
-      if (activeId === 'mgValIns') mg.insManual = true;
-      if (activeId === 'mgValAct') mg.actManual = true;
-      if (activeId === 'mgValReg') mg.regManual = true;
       if (activeId === 'mgValUio') mg.uioManual = true;
 
-      mg.chkIns = document.getElementById('mgChkIns').checked;
-      mg.insAmt = num(document.getElementById('mgValIns').value);
-      mg.chkAct = document.getElementById('mgChkAct').checked;
-      mg.actAmt = num(document.getElementById('mgValAct').value);
-      mg.chkReg = document.getElementById('mgChkReg').checked;
-      mg.regAmt = num(document.getElementById('mgValReg').value);
+      const toggleFields = [
+        { chkKey: 'chkIns', amtKey: 'insAmt', manualKey: 'insManual', chkId: 'mgChkIns', valId: 'mgValIns' },
+        { chkKey: 'chkAct', amtKey: 'actAmt', manualKey: 'actManual', chkId: 'mgChkAct', valId: 'mgValAct' },
+        { chkKey: 'chkReg', amtKey: 'regAmt', manualKey: 'regManual', chkId: 'mgChkReg', valId: 'mgValReg' },
+        { chkKey: 'chkVat', amtKey: 'vatAmt', manualKey: 'vatManual', chkId: 'mgChkVat', valId: 'mgValVat' }
+      ];
+
+      toggleFields.forEach(f => {
+        const chkEl = document.getElementById(f.chkId);
+        const valEl = document.getElementById(f.valId);
+        if (!chkEl || !valEl) return;
+
+        const prevChk = Boolean(mg[f.chkKey]);
+        let nextChk = chkEl.checked;
+
+        if (activeId === f.valId) {
+          const typedVal = num(valEl.value);
+          mg[f.amtKey] = typedVal;
+          mg[f.manualKey] = true;
+          if (!nextChk && typedVal > 0) {
+            nextChk = true;
+            chkEl.checked = true;
+          }
+          mg[f.chkKey] = nextChk;
+        } else if (nextChk !== prevChk) {
+          mg[f.chkKey] = nextChk;
+          valEl.value = nextChk ? fmt(mg[f.amtKey]) : '0';
+        } else {
+          mg[f.chkKey] = nextChk;
+          if (nextChk) {
+            mg[f.amtKey] = num(valEl.value);
+          } else {
+            valEl.value = '0';
+          }
+        }
+      });
+
       mg.downDiscount = num(document.getElementById('mgValDownDisc').value);
-      mg.chkVat = document.getElementById('mgChkVat').checked;
-      mg.vatAmt = num(document.getElementById('mgValVat').value);
       mg.expOtherLabel = document.getElementById('mgExpOtherLabel').value;
       mg.expOtherAmt = num(document.getElementById('mgExpOtherAmt').value);
 
@@ -6877,6 +6992,7 @@
       mg.revOtherLabel = document.getElementById('mgRevOtherLabel').value;
       mg.revOtherAmt = num(document.getElementById('mgRevOtherAmt').value);
 
+      syncMarginExpenseInputDisplay();
       syncMarginToDeliveryFees();
       updateBlackSummaryBoxDOM();
       calculateMarginModal();
@@ -6989,7 +7105,7 @@
       updateBlackSummaryBoxDOM();
       document.getElementById('marginModal').classList.add('hidden');
     }
-    // ==================== [สิ้นสุดโค้ดชุดที่ 4 — นำไปต่อกับชุดที่ 5 ได้เลย] ====================
+    // ==================== [สิ้นสุดโค้ดชุดที่ 4 ฉบับสมบูรณ์ — นำชุดที่ 5 เดิมไปวางต่อได้ทันที] ====================
 // ==================== PRINT MODAL, TEMPLATE SELECTOR (รูปแบบที่ 1, 2, 3) & EXPORT PNG/JPG ====================
 
     function getCleanCampaignTitleForPrint(planObj, cp) {
