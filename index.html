@@ -1159,8 +1159,15 @@
       state.priceList = createDefaultPriceListState();
     }
 
-    function forceKickOutDueToOtherDevice() {
+    function forceKickOutDueToOtherDevice(reasonCode = 'SESSION_REPLACED') {
       if (state.step === 'login') return;
+      if (sessionHeartbeatTimer) clearInterval(sessionHeartbeatTimer);
+
+      // ปิด Modal และ Overlay ที่อาจเปิดค้างอยู่ทั้งหมด (เช่น Admin Panel) ไม่ให้บังหน้าล็อกอิน
+      ['marginModal', 'printModal', 'historyModal', 'adminModal', 'priceListPreviewModal', 'imageCaptureOverlay'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+
       state.auth.token = '';
       state.auth.user = null;
       state.auth.showrooms = [];
@@ -1169,7 +1176,14 @@
       state.step = 'login';
       saveAuthSessionToLocal();
       render();
-      alert('⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่นแล้ว\nระบบจึงออกจากระบบบนอุปกรณ์นี้โดยอัตโนมัติ (จำกัด 1 เครื่องต่อ 1 บัญชี)');
+
+      if (reasonCode === 'SESSION_REPLACED') {
+        alert('⚠️ บัญชีนี้ถูกเข้าสู่ระบบจากอุปกรณ์อื่นแล้ว\nระบบจึงออกจากระบบบนอุปกรณ์นี้โดยอัตโนมัติ (จำกัด 1 เครื่องต่อ 1 บัญชี)');
+      } else if (reasonCode === 'USER_INACTIVE') {
+        alert('⚠️ บัญชีนี้ถูกระงับการใช้งานหรือไม่พบในระบบ\nกรุณาติดต่อผู้ดูแลระบบ');
+      } else {
+        alert('⚠️ เซสชันการเข้าสู่ระบบหมดอายุ (Token หมดอายุ)\nกรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+      }
     }
 
     async function apiFetch(endpoint, options = {}) {
@@ -1194,9 +1208,9 @@
       if (response.status === 401 && !endpoint.startsWith('/api/auth/login') && state.auth.token) {
         const clone = response.clone();
         const errData = await clone.json().catch(() => ({}));
-        if (errData.code === 'SESSION_REPLACED' || (state.auth.user && Number(state.auth.user.roleTier) !== 3)) {
-          forceKickOutDueToOtherDevice();
-        }
+        const reasonCode = errData.code || 'INVALID_TOKEN';
+        forceKickOutDueToOtherDevice(reasonCode);
+        return new Promise(() => {});
       }
       return response;
     }
